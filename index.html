@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Город в Клетку</title>
+<meta name="description" content="Нарисованный город, который живёт сам. Загляни и посмотри, что жители делают прямо сейчас.">
+<meta property="og:title" content="Город в Клетку">
+<meta property="og:description" content="Нарисованный город, который живёт сам. Mikhail Game Studio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23fcfbf6%27/%3E%3Cpath d=%27M5 16 16 6l11 10v11H5zM13 27v-7h6v7%27 fill=%27none%27 stroke=%27%2322252d%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#fcfbf6">
+<style>
+@font-face{font-family:Neucha;src:url(fonts/neucha-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-04FF,U+2116}
+@font-face{font-family:Neucha;src:url(fonts/neucha-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Caveat;font-weight:400 700;src:url(fonts/caveat-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-04FF}
+@font-face{font-family:Caveat;font-weight:400 700;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#fcfbf6;color:#22252d;font:17px/1.35 Neucha,cursive;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+#city{position:fixed;inset:0;touch-action:none;cursor:grab}
+.card{position:fixed;background:#fcfbf6;border:2px solid #22252d;border-radius:14px 10px 16px 9px/10px 15px 9px 14px;box-shadow:3px 4px 0 rgba(34,37,45,.16)}
+#hud{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));padding:7px 13px 8px;line-height:1.15}
+#hud h1{font:700 23px/1 Caveat,Neucha,cursive}
+#clock{font-size:33px;line-height:1.05;user-select:none;-webkit-user-select:none;font-variant-numeric:tabular-nums}
+#date,#day{font-size:14.5px}
+#nav{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.btn,#nav button,#test button{background:#fcfbf6;border:2px solid #22252d;border-radius:12px 9px 13px 8px;padding:8px 13px;min-height:44px}
+#nav button:active,.btn:active,#test button:active{background:#22252d;color:#fcfbf6}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7d828c;outline-offset:2px}
+#sheet{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:44vh;overflow:auto;overscroll-behavior:contain;padding:14px 16px 16px;visibility:hidden;transform:translateY(110%);transition:transform .25s,visibility .25s}
+#sheet.on{transform:none;visibility:visible}
+#x{position:sticky;float:right;top:-4px;width:44px;height:44px;font-size:30px;line-height:1;margin:-8px -10px 0 0;background:#fcfbf6;border-radius:50%;z-index:2}
+#sheet h2{font:700 28px/1.05 Caveat,Neucha,cursive}
+#sheet h3{font:700 21px/1.1 Caveat,Neucha,cursive;margin:14px 0 4px}
+.mut{color:#5d626d}
+#sheet a{color:inherit;text-underline-offset:3px}
+.top{display:flex;gap:12px;align-items:center}
+.face{flex:none;border:2px solid #22252d;border-radius:50%;background:#fff}
+.now{font-size:20px;margin:10px 0}
+.row{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:7px 0;border-bottom:1px dashed #bcbfc5}
+.row b,.row i{display:block;font-weight:400;font-style:normal}.row i{color:#5d626d;font-size:15px}
+.n{display:flex;gap:11px;padding:4px 0}.n time{flex:none;color:#5d626d}
+#find{font:inherit;width:100%;padding:9px 12px;margin:9px 0 4px;border:2px solid #22252d;border-radius:10px;background:#fff;color:inherit}
+.bar{height:14px;border:2px solid #22252d;border-radius:8px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:repeating-linear-gradient(120deg,#22252d 0 2px,#fcfbf6 2px 6px)}
+#test{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:15px}
+#test button{padding:6px 10px}
+@media(min-width:720px){#sheet{left:auto;right:14px;bottom:14px;width:370px;max-height:calc(100vh - 210px);transform:translateX(110%)}#test{right:400px}}
+@media(prefers-reduced-motion:reduce){#sheet{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="city" aria-label="Нарисованный город, который живёт по настоящему времени"></canvas>
+<div id="hud" class="card"><h1>Город в Клетку</h1><div id="clock">--:--</div><div id="date"></div><div id="day"></div></div>
+<div id="nav"><button id="bP">Жители</button><button id="bN">Новости</button><button id="bM">Весь город</button></div>
+<div id="test" hidden><button data-h="-24">-1 день</button><button data-h="-1">-1 час</button><button data-h="1">+1 час</button><button data-h="24">+1 день</button><button id="fast">Ускорить</button><button id="real">Сейчас</button></div>
+<div id="sheet" class="card"><button id="x" aria-label="Закрыть">×</button><div id="body"></div></div>
+<script src="city.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/art.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
