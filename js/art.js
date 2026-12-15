@@ -245,7 +245,7 @@ function head(g,L,o){ /* центр головы в (0,0), смотрит впр
 }
 /* o: pose, d (0..3), ph секунды, out на улице, boil */
 function person(g,L,o){
-  J=rng(Math.floor(o.ph*5)%3*97+(L.seed||1));const kid=L.child,bk=o.d>=2,fl=o.d===0||o.d===2,ph=o.ph+(L.seed||0)%7,B=L.build||1;
+  J=rng(Math.floor(o.ph*5)%3*97+(L.seed||1));const kid=L.child,bk=false /* спиной к зрителю не поворачиваемся: вместо этого вполоборота */,fl=o.d===0||o.d===2,ph=o.ph+(L.seed||0)%7,B=L.build||1;
   const leg=kid?17:36,tor=kid?22:34,sw=(kid?9:L.female?10:12)*B,hw=(kid?8:L.female?9:9.5)*B,pose=o.pose,seat=kid?13:18;
   g.save();const sc=.4*(L.height||1);g.scale(fl?-sc:sc,sc);g.lineCap=g.lineJoin='round';
   if(pose==='sleep'){g.translate(0,0);g.rotate(fl?.25:-.25);head(g,L,{closed:true});g.restore();return 20*sc;}
