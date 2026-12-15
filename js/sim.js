@@ -162,11 +162,14 @@ function travel(p,s,depth=0){
     if(pr.act==='sleep'||depth>30)A=spotFor(p,pr,0);else A=posIn(p,pr,pr.t1-.01,depth+1);}
   t=poly(p,A,plA,spotFor(p,s,0),s.place);t.from=plA;t.A=A;travCache.set(k,t);if(travCache.size>900)travCache.delete(travCache.keys().next().value);return t;
 }
+const SOLID=[['camp',3,3,1.0],['square',3,3,.75],['well',1.1,.95,.8]];
 /* состояние человека в момент T */
 function stateOf(p,T){
   if(T<p.t0)return null;
   const L=segs(p,Math.floor(T/DAY));let s=null;for(const q of L)if(q.t0<=T&&T<q.t1){s=q;break;}if(!s)s=L[L.length-1];if(!s)return null;
   const r=posIn(p,s,T,0);
+  /* огонь, ёлку и колодец обходим, а не проходим насквозь */
+  for(const[id,cx,cy,R]of SOLID){const q=places[id];if(!q||T<q.t0)continue;const dx=r.x-q.x-cx,dy=r.y-q.y-cy,d=Math.hypot(dx,dy);if(d<R){const k=R/(d||1);r.x=q.x+cx+(d?dx*k:R);r.y=q.y+cy+dy*k;}}
   r.seg=s;r.place=s.place;r.inb=inside(r.x,r.y);
   r.text=r.moving?'Идёт: '+s.place.name:s.text;
   /* реплики */
