@@ -20,7 +20,7 @@ window.CITY = {
     { id:'wagon2', type:'wagon', x:29, y:45, size:3, name:'Вагончик бригады', where:'в вагончике', bunks:true },
     { id:'camp',   type:'camp',  x:25, y:50, size:6, name:'Лагерь у костра', where:'у костра' },
     { id:'meadow', type:'nature', x:36, y:51, size:5, name:'Поляна', where:'на поляне' },
-    { id:'river',  type:'nature', x:37, y:21, size:5, name:'Берег реки', where:'у реки' },
+    { id:'river',  type:'nature', x:37, y:15, size:5, name:'Берег реки', where:'у реки' },
     { id:'forest', type:'nature', x:13, y:37, size:4, name:'Опушка леса', where:'на опушке' },
 
     /* новосёлы 17 декабря: вечером малые вагончики, на следующий день временные домики */
