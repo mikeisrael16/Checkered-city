@@ -283,6 +283,7 @@ function person(g,L,o){
   else if(pose==='jump'){const h=Math.abs(s(ph*5));bob=-h*14;ll=[-4,bob*.8];rl=[5,bob*.8];happy=true;}
   else if(pose==='dance'){bob=-Math.abs(s(ph*5))*3;lean=s(ph*2.5)*.09;ll=[-5+s(ph*5)*4,0];rl=[6,-Math.max(0,s(ph*5))*6];happy=true;}
   else if(pose==='kick'){const k=s(ph*3);ll=[-4,0];rl=[6+Math.max(0,k)*13,-Math.max(0,k)*9];lean=-.06;happy=true;}
+  else if(pose==='yoga'){const k=s(ph*1.1)*.5+.5;ll=[0,0];rl=[7+k*9,-2-k*9];lean=-.05*k;}
   else{ll=[-5,0];rl=[6,0];bob=s(ph*2)*.5;}
   if(sit){hip=-seat;bob=s(ph*1.6)*.4;}
   if(pose==='toys'){hip=-7;bob=0;}
@@ -300,6 +301,7 @@ function person(g,L,o){
     case'wave':lhand=D(-2.5,A*1.02,LS);rhand=[sw+9+s(ph*8)*4,sy0-A*.55];happy=true;break;
     case'point':lhand=D(-2.5,A*1.02,LS);rhand=[sw+A*.84,sy0+3+s(ph)*1.5];break;
     case'think':lhand=[7,hy-9];rhand=[kid?9:10,sy0-1];break;
+    case'yoga':{const k=s(ph*1.1)*.5+.5;lhand=[-sw-15+k*9,sy0+9-k*36];rhand=[sw+15-k*9,sy0+9-k*36];break;}
     case'stretch':lhand=[-sw-4,sy0-A*.7+s(ph*2)*2];rhand=[sw+4,sy0-A*.7];break;
     case'clap':{const k=Math.abs(s(ph*7))*6;lhand=[10-k*.4,sy0+12];rhand=[13+k,sy0+12];happy=true;break;}
     case'jump':case'dance':lhand=[-sw-9,sy0-A*.35+s(ph*6)*7];rhand=[sw+9,sy0-A*.35-s(ph*6)*7];break;
@@ -317,7 +319,7 @@ function person(g,L,o){
   const hold=o.hold; if(hold&&!['sleep','type','eat','read','guitar','toys','hammer','saw'].includes(pose))lhand=[-sw-4,kid?sy0-4:hy+2];
   const top=TONE[L.topTone]||PAPER,bot=TONE[L.bottomTone]||WASH2,arm=L.top==='vest'?WASH:top,lw=(kid?7.6:8.6)*(.6+B*.4),aw=(kid?6:6.6)*(.6+B*.4);
   const shoe=(x,y)=>{shape(g,()=>{g.moveTo(x-4.5,y);g.quadraticCurveTo(x-4.5,y-6,x+1,y-6);g.quadraticCurveTo(x+10,y-5,x+10,y);g.closePath();},INK,1.4);};
-  const mir=pose==='stretch'||pose==='jump'||pose==='dance';
+  const mir=pose==='stretch'||pose==='jump'||pose==='dance'||pose==='yoga';
   const armD=(S,H,near)=>{const E=elbow(S,H,AL,!near&&mir),dx=H[0]-E[0],dy=H[1]-E[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,W=[H[0]-ux*2.6,H[1]-uy*2.6],q=kid?.86:1;
     el(g,H[0],H[1],3.5*q,3.2*q,PAPER,1.6,Math.atan2(uy,ux));if(pose==='point'&&near)limb(g,[H,[H[0]+ux*5.5,H[1]+uy*5.5]],1.6,PAPER);
     const path=()=>{g.beginPath();g.moveTo(S[0],S[1]);g.lineTo(S[0]+(E[0]-S[0])*.72,S[1]+(E[1]-S[1])*.72);g.quadraticCurveTo(E[0],E[1],E[0]+(W[0]-E[0])*.28,E[1]+(W[1]-E[1])*.28);g.lineTo(W[0],W[1]);};
@@ -328,7 +330,7 @@ function person(g,L,o){
   /* ноги */
   if(pose==='toys'){limb(g,[[-3,hy],[14,hy-3],[20,-2]],lw,bot);limb(g,[[2,hy],[17,hy+1],[9,-1]],lw,bot);shoe(20,0);}
   else if(sit){const kx=kid?9:15;limb(g,[[-3,hy-2],[kx-3,hy+1]],lw,bot);limb(g,[[kx-3,hy+1],[kx-2,-3]],lw,bot);shoe(kx-3,0);limb(g,[[4,hy-1],[kx+4,hy+2]],lw,bot);limb(g,[[kx+4,hy+2],[kx+5,-2]],lw,bot);shoe(kx+4,1);}
-  else{for(const[f,x]of[[ll,-hw*.45],[rl,hw*.45]]){const F=[x+f[0]*.95,f[1]-3],H0=[x,hy-2];limb(g,[H0,[(H0[0]+F[0])/2+(pose==='walk'?4:1.5),(H0[1]+F[1])/2],F],L.bottom==='skirt'?5.6:lw,L.bottom==='skirt'?DARK:bot);shoe(F[0]-2,f[1]);}}
+  else{for(const[f,x]of[[ll,-hw*.45],[rl,hw*.45]]){const F=[x+f[0]*.95,f[1]-3],H0=[x,hy-2];limb(g,[H0,[(H0[0]+F[0])/2+(pose==='walk'?4:pose==='yoga'&&f===rl?3:1.5),(H0[1]+F[1])/2],F],L.bottom==='skirt'?5.6:lw,L.bottom==='skirt'?DARK:bot);shoe(F[0]-2,f[1]);}}
   /* туловище */
   const low=L.top==='coat'?(sit?4:12):L.top==='hoodie'?4:2;
   if(L.bottom==='skirt'&&!sit)shape(g,()=>{g.moveTo(-hw,hy-6);g.quadraticCurveTo(-hw-5,hy+10,-hw-7,hy+18);g.quadraticCurveTo(0,hy+22,hw+7,hy+18);g.quadraticCurveTo(hw+4,hy+8,hw,hy-6);},bot,2);
@@ -349,7 +351,7 @@ function person(g,L,o){
   if(pose==='guitar'){g.save();g.translate(7,hy-9);g.rotate(-.42);el(g,0,0,12,9.5,PAPER,2);el(g,9,0,7,7,PAPER,1.8);el(g,4,0,3,3,INK,0);li(g,[12,0],[34,0],4.6);li(g,[12,0],[34,0],2,PAPER);li(g,[-7,0],[34,0],.8);g.restore();}
   /* голова */
   g.save();g.translate(hc[0],hc[1]);if(pose==='read'||pose==='type'||pose==='phone')g.translate(1.5,1.5);li(g,[0,12],[0,18],kid?6:8,PAPER);
-  const hat=L.hat&&(o.out)?L.hat:o.out?L.hatOut:null;head(g,L,{back:bk,sway:sway*.5,hat,happy:happy||talk,talk,blink:(ph*1.0%4.3)<.13});g.restore();
+  const hat=L.hat&&(o.out)?L.hat:o.out?L.hatOut:null;head(g,L,{back:bk,sway:sway*.5,hat,happy:happy||talk,talk,blink:pose==='yoga'||(ph*1.0%4.3)<.13});g.restore();
   if(L.scarf&&o.out){const f=L.scarf==='plain'?'#d3d6db':WASH2,y=sy0+1,q=s(ph*2)*.8,z=kid?9:13; /* конец шарфа плоский, с бахромой: не похож на руку */
     shape(g,()=>{g.moveTo(-3.5,y+3);g.lineTo(2.5,y+4);g.lineTo(2+q,y+4+z);g.lineTo(-4.5+q,y+3+z);g.closePath();},f,1.6);for(let i=0;i<3;i++)li(g,[-3.6+i*2.6+q,y+4+z],[-3.9+i*2.6+q*1.3,y+7.5+z],1.1);
     if(L.scarf!=='plain')for(const i of[.35,.7])li(g,[-3.8+q*i,y+3+z*i],[2.2+q*i,y+4+z*i],1.6);

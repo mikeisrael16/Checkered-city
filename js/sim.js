@@ -81,7 +81,7 @@ const SPOTS={
   stop:{arrive:[{x:-2.3,y:.75,d:1},{x:-1.1,y:1.15,d:0},{x:.1,y:1.6,d:1},{x:1.3,y:.9,d:0},{x:2.4,y:1.4,d:0}],any:[{x:3.4,y:.7,d:0},{x:3.9,y:1.5,d:0},{x:3.0,y:1.9,d:0},{x:-3.6,y:1.2,d:1},{x:-4.2,y:.6,d:1},{x:-3.1,y:1.9,d:1},{x:4.8,y:1,d:0},{x:-4.9,y:1.5,d:1},{x:5.4,y:1.8,d:0},{x:-2.2,y:2.5,d:1},{x:2.2,y:2.6,d:0},{x:4.4,y:2.2,d:0}]},
 };
 /* как ведут себя во время занятия: поза, как часто бродят, чем заняты на прогулке */
-const ACT={arrive:{pose:'stand',roam:.35,side:['wave','stand','phone','point']},greet:{pose:'wave',roam:.3,side:['wave','clap','wave']},sleep:{pose:'sleep',roam:0},eat:{pose:'eat',roam:.04},work:{pose:'type',roam:.16,side:['cup','think','stretch']},inspect:{pose:'point',roam:.75,side:['point','think','stand']},
+const ACT={yoga:{pose:'yoga',roam:.12,side:['yoga','stretch']},arrive:{pose:'stand',roam:.35,side:['wave','stand','phone','point']},greet:{pose:'wave',roam:.3,side:['wave','clap','wave']},sleep:{pose:'sleep',roam:0},eat:{pose:'eat',roam:.04},work:{pose:'type',roam:.16,side:['cup','think','stretch']},inspect:{pose:'point',roam:.75,side:['point','think','stand']},
   warm:{pose:'warm',roam:.3,side:['warm','stand','cup']},play:{pose:'wave',roam:.55,side:['wave','clap','stand']},ball:{pose:'kick',roam:.85,side:['kick','jump','kick']},walk:{pose:'stand',roam:.7,side:['stand','point','wave','phone']},
   rest:{pose:'sit',roam:.12,side:['cup','stretch']},read:{pose:'read',roam:.08,side:['stretch','cup']},cook:{pose:'cook',roam:.4,side:['cook','cup','stand']},toys:{pose:'toys',roam:.3,side:['jump','toys']},
   buy:{pose:'shop',roam:.6,side:['shop','think','point']},sell:{pose:'stand',roam:0},build:{pose:'hammer',roam:.6,side:['hammer','saw','hammer','shovel','point']},guitar:{pose:'clap',roam:.04},
