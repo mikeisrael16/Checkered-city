@@ -19,14 +19,14 @@ const founded=Math.floor(parse(C.founded)/DAY);
 
 /* ---- места и стройка ---- */
 const places={};
-for(const p of C.places){p.t0=p.start?parse(p.start):-Infinity;p.t1=p.end?parse(p.end):-Infinity;p.enclosed=['house','wagon','studio','shop','cafe'].includes(p.type);places[p.id]=p;}
+for(const p of C.places){p.t0=p.start?parse(p.start):-Infinity;p.t1=p.end?parse(p.end):-Infinity;p.gone=p.until?parse(p.until):Infinity;p.enclosed=['house','wagon','mini','cabin','studio','shop','cafe'].includes(p.type);places[p.id]=p;}
 for(const r of C.roads){r.t0=parse(r.start);r.t1=parse(r.end);}
 const SHIFT=[[8,12],[13,17]];
 function workSecs(a,b){let s=0;for(let d=Math.floor(a/DAY);d<=Math.floor(b/DAY);d++){if(wd(d)===C.restDay)continue;
   for(const[x,y]of SHIFT)s+=Math.max(0,Math.min(b,d*DAY+y*3600)-Math.max(a,d*DAY+x*3600));}return s;}
-function progress(p,T){if(T>=p.t1)return 1;if(T<p.t0)return -1;p.total??=workSecs(p.t0,p.t1)||1;return Math.min(.999,workSecs(p.t0,T)/p.total);}
+function progress(p,T){if(T>=p.gone)return -1;if(T>=p.t1)return 1;if(T<p.t0)return -1;p.total??=workSecs(p.t0,p.t1)||1;return Math.min(.999,workSecs(p.t0,T)/p.total);}
 const ready=(p,T)=>T>=p.t1;
-function activeSites(T){return C.places.filter(p=>T>=p.t0&&T<p.t1);}
+function activeSites(T){const L=C.places.filter(p=>T>=p.t0&&T<p.t1),u=L.filter(p=>p.urgent);return u.length?u:L;}
 
 /* ---- карта проходимости ---- */
 const riverY=x=>15+2.6*Math.sin(x/8.5)+1.2*Math.sin(x/3.7+1);
@@ -70,16 +70,18 @@ const SPOTS={
     any:[{x:4.1,y:1.2,d:3},{x:3.4,y:2.9,d:1},{x:2.4,y:4.0,d:0},{x:3.5,y:4.1,d:0},{x:1.2,y:4.1,d:1},{x:4.2,y:3.4,d:0},{x:2.3,y:3.2,d:1},{x:4.3,y:2.3,d:2}]},
   shop:{sell:[{x:2.0,y:.95,d:0}],buy:[{x:1.6,y:2.2,d:3},{x:2.4,y:2.3,d:3},{x:3.2,y:2.4,d:3},{x:.9,y:2.6,d:2},{x:1.2,y:3.2,d:3},{x:2.1,y:3.1,d:1},{x:3.1,y:3.2,d:0}],any:[{x:2,y:3,d:0},{x:3.2,y:2.8,d:3}]},
   cafe:{sell:[{x:1.5,y:.95,d:0}],eat:[{x:.85,y:2.45,d:1,sit:1},{x:1.75,y:2.2,d:0,sit:1},{x:.9,y:2.95,d:1,sit:1},{x:2.45,y:2.95,d:1,sit:1},{x:3.4,y:2.7,d:0,sit:1}],any:[{x:2,y:1.9,d:3},{x:2.1,y:3.4,d:0}]},
-  camp:{eat:ring(3,3,1.35,7,.4).map(s=>({...s,sit:1})),warm:ring(3,3,1.5,8,.1),guitar:ring(3,3,1.35,7,.4).map(s=>({...s,sit:1})),any:ring(3,3,1.6,8,.3)},
+  camp:{eat:[...ring(3,3,1.35,7,.4).map(s=>({...s,sit:1})),...ring(3,3,2.35,9,.2)],warm:ring(3,3,1.95,13,.1),guitar:[...ring(3,3,1.35,7,.4).map(s=>({...s,sit:1})),...ring(3,3,2.35,9,.2)],any:ring(3,3,2.1,13,.3)},
   playground:{play:[{x:2.6,y:3.6,d:0},{x:3.6,y:2.6,d:2},{x:1.6,y:3.9,d:1},{x:4.1,y:4.1,d:2}],ball:[{x:2.4,y:4.2,d:1},{x:3.5,y:3.5,d:2},{x:4.2,y:4.3,d:2},{x:3,y:2.7,d:0},{x:1.6,y:3.3,d:1}],any:[{x:3,y:3,d:0},{x:2.2,y:4,d:1}]},
-  square:{warm:ring(3,3,1.9,9,.2),party:ring(3,3,1.8,11,.5),decorate:ring(3,3,1.25,9,.3),any:ring(3,3,2.3,9,.1)},
+  square:{warm:ring(3,3,1.95,13,.2),party:ring(3,3,2,13,.5),decorate:ring(3,3,1.5,13,.3),any:ring(3,3,2.3,13,.1)},
   well:{buy:[{x:.2,y:1.4,d:1},{x:.4,y:2,d:3},{x:1.6,y:1.9,d:3}],any:[{x:.3,y:1.7,d:1},{x:1.7,y:1.8,d:2}]},
   nature:{fish:[{x:.6,y:-.6,d:3},{x:1.7,y:-.5,d:3},{x:2.8,y:-.5,d:3},{x:3.9,y:-.4,d:3}],play:[{x:1,y:3,d:1},{x:3.4,y:1.6,d:0},{x:4,y:3.4,d:2}],ball:[{x:1.6,y:2.6,d:1},{x:3.2,y:2.2,d:0},{x:2.6,y:3.6,d:3},{x:3.8,y:3,d:2}],
     any:[{x:1,y:1.2,d:3},{x:2.2,y:.7,d:3},{x:3.3,y:1.4,d:0},{x:2.6,y:2.6,d:1},{x:1.2,y:2.8,d:1},{x:3.9,y:2.6,d:2}]},
-  site:{},
+  mini:{sleep:[{x:.53,y:.68,bed:1}],eat:[{x:1.35,y:.8,d:0,sit:1}],read:[{x:1.35,y:.8,d:0,sit:1}],work:[{x:1.35,y:.8,d:0,sit:1}],rest:[{x:1.35,y:.8,d:0,sit:1}],any:[{x:1.0,y:1.55,d:0},{x:.75,y:1.5,d:1}]},
+  cabin:{sleep:[{x:.71,y:.76,bed:1}],eat:[{x:1.45,y:1.75,d:1,sit:1}],read:[{x:1.45,y:1.75,d:1,sit:1}],work:[{x:1.95,y:1.15,d:0,sit:1}],rest:[{x:1.95,y:1.15,d:0,sit:1}],any:[{x:1.2,y:2.3,d:1},{x:2.2,y:2.3,d:0},{x:1.4,y:1.2,d:1},{x:.9,y:2.1,d:1}]},
+  stop:{arrive:[{x:-2.3,y:.75,d:1},{x:-1.1,y:1.15,d:0},{x:.1,y:1.6,d:1},{x:1.3,y:.9,d:0},{x:2.4,y:1.4,d:0}],any:[{x:3.4,y:.7,d:0},{x:3.9,y:1.5,d:0},{x:3.0,y:1.9,d:0},{x:-3.6,y:1.2,d:1},{x:-4.2,y:.6,d:1},{x:-3.1,y:1.9,d:1},{x:4.8,y:1,d:0},{x:-4.9,y:1.5,d:1},{x:5.4,y:1.8,d:0},{x:-2.2,y:2.5,d:1},{x:2.2,y:2.6,d:0},{x:4.4,y:2.2,d:0}]},
 };
 /* как ведут себя во время занятия: поза, как часто бродят, чем заняты на прогулке */
-const ACT={sleep:{pose:'sleep',roam:0},eat:{pose:'eat',roam:.04},work:{pose:'type',roam:.16,side:['cup','think','stretch']},inspect:{pose:'point',roam:.75,side:['point','think','stand']},
+const ACT={arrive:{pose:'stand',roam:.35,side:['wave','stand','phone','point']},greet:{pose:'wave',roam:.3,side:['wave','clap','wave']},sleep:{pose:'sleep',roam:0},eat:{pose:'eat',roam:.04},work:{pose:'type',roam:.16,side:['cup','think','stretch']},inspect:{pose:'point',roam:.75,side:['point','think','stand']},
   warm:{pose:'warm',roam:.3,side:['warm','stand','cup']},play:{pose:'wave',roam:.55,side:['wave','clap','stand']},ball:{pose:'kick',roam:.85,side:['kick','jump','kick']},walk:{pose:'stand',roam:.7,side:['stand','point','wave','phone']},
   rest:{pose:'sit',roam:.12,side:['cup','stretch']},read:{pose:'read',roam:.08,side:['stretch','cup']},cook:{pose:'cook',roam:.4,side:['cook','cup','stand']},toys:{pose:'toys',roam:.3,side:['jump','toys']},
   buy:{pose:'shop',roam:.6,side:['shop','think','point']},sell:{pose:'stand',roam:0},build:{pose:'hammer',roam:.6,side:['hammer','saw','hammer','shovel','point']},guitar:{pose:'clap',roam:.04},
@@ -87,7 +89,7 @@ const ACT={sleep:{pose:'sleep',roam:0},eat:{pose:'eat',roam:.04},work:{pose:'typ
 
 /* ---- люди ---- */
 const people=[];
-C.residents.forEach((r,i)=>people.push({...r,n:i,resident:true,t0:parse(r.from)}));
+C.residents.forEach((r,i)=>people.push({...r,n:i,resident:true,t0:parse(r.from)+(r.delay||0)}));
 C.crew.forEach((r,i)=>people.push({...r,n:i,crew:true,family:'crew'+i,home:'wagon2',week:C.crewRoutine.week,rest:C.crewRoutine.rest,t0:parse(C.founded+' 08:00')}));
 const byId={};for(const p of people){byId[p.id]=p;p.look.child=p.look.child||p.child;p.bedN=people.filter(q=>q.home===p.home).indexOf(p);p.lat=((hash(p.id,'lat')-.5)*.5);}
 for(const e of C.events){e.a=parse(e.from);e.b=e.to?parse(e.to):e.a;}
@@ -126,10 +128,10 @@ function spotFor(p,s,k){ /* где стоит человек в k-й отрез�
   let o,pose=A.pose;
   if(s.act==='sleep')o=(S.sleep||S.any)[p.bedN%(S.sleep||S.any).length];
   else if(roam){const L=(s.act==='work'||s.act==='rest'||s.act==='eat'||s.act==='read'||!S[s.act])?S.any:own;o=L[Math.floor(hash(p.id,s.t0,k,'p')*L.length)];pose=A.side?A.side[Math.floor(hash(p.id,s.t0,k,'s')*A.side.length)]:A.pose;}
-  else{const base=p.resident?p.n:p.n+C.residents.length;o=own[base%own.length];}
+  else{const base=p.resident?(pl.type==='camp'?p.n+C.crew.length:s.act==='arrive'?p.arriveN||0:p.n):pl.type==='camp'?p.n:p.n+C.residents.length;o=own[base%own.length];}
   if(!o.sit&&!o.bed&&!o.floor){if(pose==='type')pose='think';if(pose==='sit')pose='stand';if(pose==='eat')pose='cup';if(pose==='read')pose='phone';if(pose==='toys')pose='jump';}
   if(o.floor&&pose!=='toys')pose='toys';
-  if(s.act==='guitar')pose=p.id==='gena'?'guitar':(hash(p.id,k)<.5?'clap':'sit');
+  if(s.act==='guitar')pose=p.id==='gena'?'guitar':hash(p.id,k)<.5?'clap':o.sit?'sit':'stand';
   if(o.sit&&!['type','eat','read','guitar','clap','sit','cup'].includes(pose))pose='sit';
   const w=o.bed||o.sit||o.floor?0:.3,a=(p.n+(p.crew?C.residents.length:0))*2.4;
   return{x:pl.x+o.x+Math.cos(a)*w,y:pl.y+o.y+Math.sin(a)*w,d:o.d||0,bed:o.bed,sit:o.sit,floor:o.floor,pose};
@@ -157,7 +159,7 @@ function prevSeg(p,s,day){const L=segs(p,day),i=L.indexOf(s);if(i>0)return L[i-1
 function travel(p,s,depth=0){
   const k=p.id+'@'+s.t0;let t=travCache.get(k);if(t)return t;
   const pr=prevSeg(p,s,Math.floor((s.t0+1)/DAY));let A,plA;
-  if(!pr){A={x:ENTR.x,y:ENTR.y};plA=ENTR;}
+  if(!pr){A=p.enter?{x:p.enter[0],y:p.enter[1]}:{x:ENTR.x,y:ENTR.y};plA=ENTR;}
   else{plA=pr.place; /* где человек был в последний миг прошлого занятия; сон обрывает цепочку */
     if(pr.act==='sleep'||depth>30)A=spotFor(p,pr,0);else A=posIn(p,pr,pr.t1-.01,depth+1);}
   t=poly(p,A,plA,spotFor(p,s,0),s.place);t.from=plA;t.A=A;travCache.set(k,t);if(travCache.size>900)travCache.delete(travCache.keys().next().value);return t;
@@ -187,6 +189,9 @@ function posIn(p,s,T,depth){
     else r={...B};}
   return r;
 }
+/* автобус: подъезжает к назначенному времени, стоит и уезжает на запад */
+function bus(T){for(const b of C.buses||[]){const a=parse(b.at),l=parse(b.leave),v=3.2,x0=b.x-2.3;if(T<a-26||T>l+26)continue;
+    const q=T<a?a-T:T>l?T-l:0,d=q<4?q*q*v/8:v*(q-2),x=T<a?x0+d:x0-d;if(x>82||x<-7)continue;return{x,y:41.35,moving:q>0,fade:Math.max(0,Math.min(1,(82-x)/4,(x+7)/5)),stop:q===0};}return null;}
 /* ---- погода и свет ---- */
 function weather(T){const b=Math.floor(T/(3*3600)),h=hash('w',b),m=new Date(T*1000).getUTCMonth();const cold=m===11||m<2;
   if(h<.5)return{id:'clear',name:'ясно',amt:0};if(h<.72)return{id:'cloud',name:'облачно',amt:0};
@@ -194,10 +199,10 @@ function weather(T){const b=Math.floor(T/(3*3600)),h=hash('w',b),m=new Date(T*10
 function night(T){const h=(T%DAY)/3600;const sm=x=>x*x*(3-2*x),cl=x=>Math.max(0,Math.min(1,x));return h<12?1-sm(cl((h-5.7)/1.4)):sm(cl((h-16.5)/1.7));}
 /* ---- лента ---- */
 function news(T){const L=[];for(const e of C.events)if(e.news)L.push({t:e.a,x:e.news});
-  for(const p of C.places){if(p.start){L.push({t:p.t0,x:'Началась стройка: '+p.name+'.',k:'b'});L.push({t:p.t1,x:'Построено: '+p.name+'.'+(p.vacancy?' Есть вакансия: '+p.vacancy+'.':''),k:'d'});}}
+  for(const p of C.places){if(p.start&&!p.quiet){L.push({t:p.t0,x:'Началась стройка: '+p.name+'.',k:'b'});L.push({t:p.t1,x:'Построено: '+p.name+'.'+(p.vacancy?' Есть вакансия: '+p.vacancy+'.':''),k:'d'});}}
   for(const r of C.roads){L.push({t:r.t0,x:'Начали мостить: '+r.name+'.',k:'b'});L.push({t:r.t1,x:r.name+' готова.',k:'d'});}
   for(const p of people)if(p.resident)L.push({t:p.t0+60,x:'В город приехал новый житель: '+(p.nick||p.name)+'.',k:'p',who:p.id});
   return L.filter(n=>n.t<=T).sort((a,b)=>b.t-a.t);}
 function setSkew(ms){skew=ms;tzAt=-1e9;}
-window.SIM={C,N,DAY,hash,parse,cityNow,setSkew,founded,places,progress,ready,activeSites,riverY,people,byId,stateOf,segs,weather,night,news,inside,wd,ACT};
+window.SIM={bus,C,N,DAY,hash,parse,cityNow,setSkew,founded,places,progress,ready,activeSites,riverY,people,byId,stateOf,segs,weather,night,news,inside,wd,ACT};
 })();
