@@ -19,12 +19,12 @@ const founded=Math.floor(parse(C.founded)/DAY);
 
 /* ---- места и стройка ---- */
 const places={};
-for(const p of C.places){p.t0=p.start?parse(p.start):-Infinity;p.t1=p.end?parse(p.end):-Infinity;p.gone=p.until?parse(p.until):Infinity;p.enclosed=['house','wagon','mini','cabin','studio','shop','cafe'].includes(p.type);places[p.id]=p;}
+for(const p of C.places){p.t0=p.start?parse(p.start):-Infinity;p.t1=p.end?parse(p.end):-Infinity;p.gone=p.until?parse(p.until):Infinity;p.enclosed=['house','dorm','wagon','mini','cabin','studio','shop','cafe'].includes(p.type);places[p.id]=p;}
 for(const r of C.roads){r.t0=parse(r.start);r.t1=parse(r.end);}
 const SHIFT=[[8,12],[13,17]];
-function workSecs(a,b){let s=0;for(let d=Math.floor(a/DAY);d<=Math.floor(b/DAY);d++){if(wd(d)===C.restDay)continue;
+function workSecs(a,b,any){let s=0;for(let d=Math.floor(a/DAY);d<=Math.floor(b/DAY);d++){if(wd(d)===C.restDay&&!any)continue;
   for(const[x,y]of SHIFT)s+=Math.max(0,Math.min(b,d*DAY+y*3600)-Math.max(a,d*DAY+x*3600));}return s;}
-function progress(p,T){if(T>=p.gone)return -1;if(T>=p.t1)return 1;if(T<p.t0)return -1;p.total??=workSecs(p.t0,p.t1)||1;return Math.min(.999,workSecs(p.t0,T)/p.total);}
+function progress(p,T){if(T>=p.gone)return -1;if(T>=p.t1)return 1;if(T<p.t0)return -1;p.total??=workSecs(p.t0,p.t1,p.anyDay)||1;return Math.min(.999,workSecs(p.t0,T,p.anyDay)/p.total);}
 const ready=(p,T)=>T>=p.t1;
 function activeSites(T){const L=C.places.filter(p=>T>=p.t0&&T<p.t1),u=L.filter(p=>p.urgent);return u.length?u:L;}
 
@@ -62,15 +62,20 @@ const SPOTS={
     work:[{x:3.3,y:.75,d:0,sit:1}],rest:[{x:.75,y:2.55,d:1,sit:1},{x:.75,y:3.05,d:1,sit:1}],read:[{x:.75,y:2.8,d:1,sit:1},{x:1.6,y:1.9,d:1}],
     cook:[{x:3.35,y:1.5,d:3},{x:2.9,y:1.4,d:3},{x:1.7,y:2,d:0}],toys:[{x:1.6,y:3.2,d:1,floor:1},{x:1.8,y:2.5,d:0,floor:1}],
     any:[{x:1.8,y:1.8,d:0},{x:1.6,y:3.3,d:1},{x:1.9,y:2.6,d:1},{x:2.9,y:3.4,d:0},{x:2,y:3.4,d:3}]},
+  dorm:{sleep:[{x:.8,y:.75,bed:1},{x:1.3,y:.75,bed:1},{x:2.3,y:.75,bed:1},{x:2.8,y:.75,bed:1}],
+    eat:[{x:2.35,y:2.1,d:1,sit:1},{x:3.0,y:1.95,d:0,sit:1},{x:2.3,y:2.75,d:1,sit:1},{x:3.45,y:2.45,d:0,sit:1}],
+    work:[{x:2.35,y:2.1,d:1,sit:1},{x:3.0,y:1.95,d:0,sit:1},{x:2.3,y:2.75,d:1,sit:1},{x:3.45,y:2.45,d:0,sit:1}],rest:[{x:.75,y:2.55,d:1,sit:1},{x:.75,y:3.05,d:1,sit:1},{x:1.7,y:2.0,d:1},{x:1.6,y:3.3,d:1}],
+    read:[{x:.75,y:2.55,d:1,sit:1},{x:.75,y:3.05,d:1,sit:1},{x:2.35,y:2.1,d:1,sit:1},{x:3.0,y:1.95,d:0,sit:1}],cook:[{x:3.35,y:1.5,d:3},{x:2.9,y:1.4,d:3},{x:1.7,y:2,d:0},{x:1.9,y:3.2,d:0}],
+    any:[{x:1.8,y:1.8,d:0},{x:1.6,y:3.3,d:1},{x:1.9,y:2.6,d:1},{x:2.9,y:3.4,d:0},{x:2,y:3.4,d:3},{x:3.3,y:3.2,d:0}]},
   wagon:{sleep:[{x:.65,y:.8,bed:1},{x:1.1,y:.8,bed:1},{x:1.75,y:.75,bed:1},{x:2.35,y:.75,bed:1}],
     eat:[{x:1.45,y:1.75,d:1,sit:1},{x:2.0,y:1.5,d:0,sit:1},{x:1.4,y:2.25,d:1,sit:1}],work:[{x:2.0,y:1.5,d:0,sit:1}],
-    rest:[{x:.8,y:2.1,d:1},{x:1.45,y:1.75,d:1,sit:1}],read:[{x:1.45,y:1.75,d:1,sit:1}],cook:[{x:.8,y:2.2,d:0},{x:.7,y:1.8,d:2}],toys:[{x:1.0,y:2.35,d:1,floor:1}],
+    rest:[{x:1.45,y:1.75,d:1,sit:1},{x:2.0,y:1.5,d:0,sit:1},{x:1.4,y:2.25,d:1,sit:1}],read:[{x:1.45,y:1.75,d:1,sit:1},{x:2.0,y:1.5,d:0,sit:1},{x:1.4,y:2.25,d:1,sit:1}],cook:[{x:.8,y:2.2,d:0},{x:.7,y:1.8,d:2}],toys:[{x:1.0,y:2.35,d:1,floor:1}],
     any:[{x:.8,y:1.9,d:1},{x:1.1,y:2.4,d:1},{x:2.3,y:2.4,d:0},{x:1.5,y:2.5,d:0},{x:2.4,y:2,d:0}]},
   studio:{work:[{x:1.3,y:1.0,d:0,sit:1},{x:2.9,y:1.0,d:0,sit:1},{x:1.3,y:2.7,d:0,sit:1}],rest:[{x:4.1,y:1.2,d:0}],
     any:[{x:4.1,y:1.2,d:3},{x:3.4,y:2.9,d:1},{x:2.4,y:4.0,d:0},{x:3.5,y:4.1,d:0},{x:1.2,y:4.1,d:1},{x:4.2,y:3.4,d:0},{x:2.3,y:3.2,d:1},{x:4.3,y:2.3,d:2}]},
   shop:{sell:[{x:2.0,y:.95,d:0}],buy:[{x:1.6,y:2.2,d:3},{x:2.4,y:2.3,d:3},{x:3.2,y:2.4,d:3},{x:.9,y:2.6,d:2},{x:1.2,y:3.2,d:3},{x:2.1,y:3.1,d:1},{x:3.1,y:3.2,d:0}],any:[{x:2,y:3,d:0},{x:3.2,y:2.8,d:3}]},
   cafe:{sell:[{x:1.5,y:.95,d:0}],eat:[{x:.85,y:2.45,d:1,sit:1},{x:1.75,y:2.2,d:0,sit:1},{x:.9,y:2.95,d:1,sit:1},{x:2.45,y:2.95,d:1,sit:1},{x:3.4,y:2.7,d:0,sit:1}],any:[{x:2,y:1.9,d:3},{x:2.1,y:3.4,d:0}]},
-  camp:{eat:[...ring(3,3,1.35,7,.4).map(s=>({...s,sit:1})),...ring(3,3,2.35,9,.2)],warm:ring(3,3,1.95,13,.1),guitar:[...ring(3,3,1.35,7,.4).map(s=>({...s,sit:1})),...ring(3,3,2.35,9,.2)],any:ring(3,3,2.1,13,.3)},
+  camp:{eat:[...ring(3,3,1.35,7,.4).map(s=>({...s,sit:1})),...ring(3,3,2.35,9,.2),...ring(3,3,3.25,12,.45)],warm:[...ring(3,3,1.95,13,.1),...ring(3,3,3.0,14,.35)],guitar:[...ring(3,3,1.35,7,.4).map(s=>({...s,sit:1})),...ring(3,3,2.35,9,.2),...ring(3,3,3.25,12,.45)],party:[...ring(3,3,1.9,12,.1),...ring(3,3,2.9,15,.4)],any:[...ring(3,3,2.1,13,.3),...ring(3,3,3.1,14,.05)]},
   playground:{play:[{x:2.6,y:3.6,d:0},{x:3.6,y:2.6,d:2},{x:1.6,y:3.9,d:1},{x:4.1,y:4.1,d:2}],ball:[{x:2.4,y:4.2,d:1},{x:3.5,y:3.5,d:2},{x:4.2,y:4.3,d:2},{x:3,y:2.7,d:0},{x:1.6,y:3.3,d:1}],any:[{x:3,y:3,d:0},{x:2.2,y:4,d:1}]},
   square:{warm:ring(3,3,1.95,13,.2),party:ring(3,3,2,13,.5),decorate:ring(3,3,1.5,13,.3),any:ring(3,3,2.3,13,.1)},
   well:{buy:[{x:.2,y:1.4,d:1},{x:.4,y:2,d:3},{x:1.6,y:1.9,d:3}],any:[{x:.3,y:1.7,d:1},{x:1.7,y:1.8,d:2}]},
@@ -78,10 +83,10 @@ const SPOTS={
     any:[{x:1,y:1.2,d:3},{x:2.2,y:.7,d:3},{x:3.3,y:1.4,d:0},{x:2.6,y:2.6,d:1},{x:1.2,y:2.8,d:1},{x:3.9,y:2.6,d:2}]},
   mini:{sleep:[{x:.53,y:.68,bed:1}],eat:[{x:1.35,y:.8,d:0,sit:1}],read:[{x:1.35,y:.8,d:0,sit:1}],work:[{x:1.35,y:.8,d:0,sit:1}],rest:[{x:1.35,y:.8,d:0,sit:1}],any:[{x:1.0,y:1.55,d:0},{x:.75,y:1.5,d:1}]},
   cabin:{sleep:[{x:.71,y:.76,bed:1}],eat:[{x:1.45,y:1.75,d:1,sit:1}],read:[{x:1.45,y:1.75,d:1,sit:1}],work:[{x:1.95,y:1.15,d:0,sit:1}],rest:[{x:1.95,y:1.15,d:0,sit:1}],any:[{x:1.2,y:2.3,d:1},{x:2.2,y:2.3,d:0},{x:1.4,y:1.2,d:1},{x:.9,y:2.1,d:1}]},
-  stop:{arrive:[{x:-2.3,y:.75,d:1},{x:-1.1,y:1.15,d:0},{x:.1,y:1.6,d:1},{x:1.3,y:.9,d:0},{x:2.4,y:1.4,d:0}],any:[{x:3.4,y:.7,d:0},{x:3.9,y:1.5,d:0},{x:3.0,y:1.9,d:0},{x:-3.6,y:1.2,d:1},{x:-4.2,y:.6,d:1},{x:-3.1,y:1.9,d:1},{x:4.8,y:1,d:0},{x:-4.9,y:1.5,d:1},{x:5.4,y:1.8,d:0},{x:-2.2,y:2.5,d:1},{x:2.2,y:2.6,d:0},{x:4.4,y:2.2,d:0}]},
+  stop:{arrive:[{x:-2.3,y:.75,d:1},{x:-1.1,y:1.15,d:0},{x:.1,y:1.6,d:1},{x:1.3,y:.9,d:0},{x:2.4,y:1.4,d:0},{x:-3.3,y:1.7,d:1},{x:-1.9,y:2.3,d:1},{x:-.6,y:2.6,d:0},{x:.9,y:2.4,d:1},{x:2.1,y:2.9,d:0},{x:-4.3,y:.9,d:1},{x:3.4,y:2.1,d:0}],any:[{x:3.4,y:.7,d:0},{x:3.9,y:1.5,d:0},{x:3.0,y:1.9,d:0},{x:-3.6,y:1.2,d:1},{x:-4.2,y:.6,d:1},{x:-3.1,y:1.9,d:1},{x:4.8,y:1,d:0},{x:-4.9,y:1.5,d:1},{x:5.4,y:1.8,d:0},{x:-2.2,y:2.5,d:1},{x:2.2,y:2.6,d:0},{x:4.4,y:2.2,d:0},{x:-5.6,y:.7,d:1},{x:6,y:1,d:0},{x:-3.8,y:2.8,d:1},{x:3.6,y:3,d:0}]},
 };
 /* как ведут себя во время занятия: поза, как часто бродят, чем заняты на прогулке */
-const ACT={yoga:{pose:'yoga',roam:.12,side:['yoga','stretch']},arrive:{pose:'stand',roam:.35,side:['wave','stand','phone','point']},greet:{pose:'wave',roam:.3,side:['wave','clap','wave']},sleep:{pose:'sleep',roam:0},eat:{pose:'eat',roam:.04},work:{pose:'type',roam:.16,side:['cup','think','stretch']},inspect:{pose:'point',roam:.75,side:['point','think','stand']},
+const ACT={dance:{pose:'dance',roam:.35,side:['dance','clap','jump','dance']},film:{pose:'phone',roam:.6,side:['phone','point','phone','think']},sing:{pose:'wave',roam:.3,side:['clap','wave','dance','wave']},yoga:{pose:'yoga',roam:.12,side:['yoga','stretch']},arrive:{pose:'stand',roam:.35,side:['wave','stand','phone','point']},greet:{pose:'wave',roam:.3,side:['wave','clap','wave']},sleep:{pose:'sleep',roam:0},eat:{pose:'eat',roam:.04},work:{pose:'type',roam:.16,side:['cup','think','stretch']},inspect:{pose:'point',roam:.75,side:['point','think','stand']},
   warm:{pose:'warm',roam:.3,side:['warm','stand','cup']},play:{pose:'wave',roam:.55,side:['wave','clap','stand']},ball:{pose:'kick',roam:.85,side:['kick','jump','kick']},walk:{pose:'stand',roam:.7,side:['stand','point','wave','phone']},
   rest:{pose:'sit',roam:.12,side:['cup','stretch']},read:{pose:'read',roam:.08,side:['stretch','cup']},cook:{pose:'cook',roam:.4,side:['cook','cup','stand']},toys:{pose:'toys',roam:.3,side:['jump','toys']},
   buy:{pose:'shop',roam:.6,side:['shop','think','point']},sell:{pose:'stand',roam:0},build:{pose:'hammer',roam:.6,side:['hammer','saw','hammer','shovel','point']},guitar:{pose:'clap',roam:.04},
@@ -91,11 +96,11 @@ const ACT={yoga:{pose:'yoga',roam:.12,side:['yoga','stretch']},arrive:{pose:'sta
 const people=[];
 C.residents.forEach((r,i)=>people.push({...r,n:i,resident:true,t0:parse(r.from)+(r.delay||0)}));
 C.crew.forEach((r,i)=>people.push({...r,n:i,crew:true,family:'crew'+i,home:'wagon2',week:C.crewRoutine.week,rest:C.crewRoutine.rest,t0:parse(C.founded+' 08:00')}));
-const byId={};for(const p of people){byId[p.id]=p;p.look.child=p.look.child||p.child;p.bedN=people.filter(q=>q.home===p.home).indexOf(p);p.lat=((hash(p.id,'lat')-.5)*.5);}
+const byId={};for(const p of people){byId[p.id]=p;p.look.child=p.look.child||p.child;p.bedN=people.filter(q=>q.home===p.home).indexOf(p);p.bedB=p.firstHome?people.filter(q=>q.firstHome===p.firstHome).indexOf(p):0;p.lat=((hash(p.id,'lat')-.5)*.5);}
 for(const e of C.events){e.a=parse(e.from);e.b=e.to?parse(e.to):e.a;}
 
 function resolve(id,p,T){let q=id;for(let i=0;i<8;i++){
-    if(q==='home'){q=p.home;continue;}
+    if(q==='home'){q=p.firstHome&&!ready(places[p.home],T)?p.firstHome:p.home;continue;}
     if(q==='@site'){const s=activeSites(T);if(!s.length)return places.camp;return s[(p.n+Math.floor(T/7200))%s.length];}
     const pl=places[q];if(!pl)return places.camp;if(ready(pl,T))return pl;q=pl.fallback||'camp';}
   return places.camp;}
@@ -126,7 +131,7 @@ function spotFor(p,s,k){ /* где стоит человек в k-й отрез�
     const c=per[(p.n*2+(p.resident?1:0)+Math.floor(hash(p.id,s.t0,k)*8))%8];const a=p.n*1.57;return{x:pl.x+c[0]+Math.cos(a)*.22,y:pl.y+c[1]+Math.sin(a)*.22,d:c[2],pose:A.side?A.side[Math.floor(hash(p.id,s.t0,k,'s')*A.side.length)]:A.pose};}
   const S=SPOTS[pl.type]||SPOTS.nature,own=S[s.act]||S.any,roam=k>0&&hash(p.id,s.t0,k)<A.roam;
   let o,pose=A.pose;
-  if(s.act==='sleep')o=(S.sleep||S.any)[p.bedN%(S.sleep||S.any).length];
+  if(s.act==='sleep')o=(S.sleep||S.any)[(pl.id===p.firstHome?p.bedB:p.bedN)%(S.sleep||S.any).length];
   else if(roam){const L=(s.act==='work'||s.act==='rest'||s.act==='eat'||s.act==='read'||!S[s.act])?S.any:own;o=L[Math.floor(hash(p.id,s.t0,k,'p')*L.length)];pose=A.side?A.side[Math.floor(hash(p.id,s.t0,k,'s')*A.side.length)]:A.pose;}
   else{const base=p.resident?(pl.type==='camp'?p.n+C.crew.length:s.act==='arrive'?p.arriveN||0:p.n):pl.type==='camp'?p.n:p.n+C.residents.length;o=own[base%own.length];}
   if(!o.sit&&!o.bed&&!o.floor){if(pose==='type')pose='think';if(pose==='sit')pose='stand';if(pose==='eat')pose='cup';if(pose==='read')pose='phone';if(pose==='toys')pose='jump';}

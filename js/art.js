@@ -56,7 +56,7 @@ function gable(r,x0,x1,y0,y1,h,rh,o={}){const e=.28,m=(y0+y1)/2,X0=x0-e,X1=x1+e,
   r.ln(P(X1,y0-e,h-ey-.02),P(X1,m,h+rh),2.2);r.ln(P(X1,m,h+rh),P(X1,y1+e,h-ey),2.2);r.ln(P(X0,m,h+rh),P(X1,m,h+rh),2);}
 function awning(r,x0,x1,y,z,d=.7){const n=Math.round((x1-x0)/.28);for(let i=0;i<n;i++){const a=x0+(x1-x0)*i/n,b=x0+(x1-x0)*(i+1)/n,q=[P(a,y,z),P(b,y,z),P(b,y+d,z-.3),P(a,y+d,z-.3)];r.pl(q,i%2?DARK:PAPER,.8);const c=P((a+b)/2,y+d,z-.34);r.el(c[0],c[1],4.6,3.4,i%2?DARK:PAPER,.8);}}
 
-const MZ={house:{m:.22,h:1.45,rh:1.35},wagon:{m:.2,h:1.25,rh:.2},studio:{m:.2,h:1.85,rh:0},shop:{m:.2,h:1.6,rh:0},cafe:{m:.2,h:1.5,rh:1.1},mini:{m:.16,h:1.12,rh:.2},cabin:{m:.2,h:1.2,rh:1.15}};
+const MZ={house:{m:.22,h:1.45,rh:1.35},wagon:{m:.2,h:1.25,rh:.2},studio:{m:.2,h:1.85,rh:0},shop:{m:.2,h:1.6,rh:0},cafe:{m:.2,h:1.5,rh:1.1},dorm:{m:.22,h:1.45,rh:1.35},mini:{m:.16,h:1.12,rh:.2},cabin:{m:.2,h:1.2,rh:1.15}};
 
 /* ---------- здания снаружи ---------- */
 const EXT={
@@ -101,6 +101,7 @@ const EXT={
   r.pl(qY(.4,1.55,b,.35,1.05),GLASS,1.3);r.pl(qY(2.5,3.6,b,.35,1.05),GLASS,1.3);doorY(r,1.75,b);winX(r,b,1.3,.5,.9,.6);box(r,1,1,1.9,.35,.35,.95);gable(r,a,b,a,b,h,rh,{dark:true});awning(r,.3,3.7,b,1.28,.5);
   {const c=P(2,b+.1,1.62);r.pl([[c[0]-44,c[1]-32],[c[0]+44,c[1]+12],[c[0]+44,c[1]+32],[c[0]-44,c[1]-12]],PAPER,1.6);r.txt('КЛЯКСА',[c[0],c[1]],[1,.5],[0,1],16);}},
 };
+EXT.dorm=(r,p)=>EXT.house(r,p);
 /* ---------- этапы стройки ---------- */
 const DIM={house:4,shop:4,cafe:4,studio:5,wagon:3};
 function construction(r,p,k){
@@ -149,7 +150,9 @@ function interior(p){
   shadow(back,a,b,a,b,.3);const fl=qZ(a,b,a,b,0);back.pl(fl,PAPER,1.2);for(let y=a+.3;y<b;y+=.3)back.ln(P(a,y),P(b,y),.4,WASH2);
   back.pl(qY(a,b,a,0,h),PAPER,1.5);back.pl(qX(a,a,b,0,h),WASH,1.5);back.hatch(qX(a,a,b,0,h),1.15,7,.4,WASH2);back.ln(P(a,a,.1),P(b,a,.1),.7);back.ln(P(a,a,.1),P(a,b,.1),.7);
   const pic=(x,z,f)=>{back.pl(qY(x,x+.5,a,z,z+.4),PAPER,1.1);const c=P(x+.25,a,z+.18);f(c);};
-  if(p.type==='house'){rug(back,1.2,2.2,1,1);winX(back,a,1.5,.6,.7,.55);pic(2.7,.95,c=>{back.el(c[0],c[1],4,4,PAPER,.9);back.ln([c[0]-6,c[1]+5],[c[0]+6,c[1]+9],.8);});
+  if(p.type==='dorm'){rug(back,1.2,2.2,1,1);winX(back,a,1.5,.6,.7,.55);pic(2.7,.95,c=>{back.el(c[0],c[1],4,4,PAPER,.9);});
+    it=[bed(.45,.3,1.2,1.1,true),bed(1.95,.3,1.2,1.1,true),table(2.55,2.25,.65,.6,r=>{plate(r,2.7,2.45,.55);cup(r,2.95,2.35,.55);laptop(r,2.75,2.7,.55);}),stool(2.35,2.1),stool(3,1.95),stool(2.3,2.75),stool(3.45,2.45),sofa(.28,2.3,1.1),plant(.5,1.9),shelf(3.0,.28,.7)];
+  }else if(p.type==='house'){rug(back,1.2,2.2,1,1);winX(back,a,1.5,.6,.7,.55);pic(2.7,.95,c=>{back.el(c[0],c[1],4,4,PAPER,.9);back.ln([c[0]-6,c[1]+5],[c[0]+6,c[1]+9],.8);});
     it=[bed(.45,.3,1.25,1.15,true),bed(1.95,.3,.6,.85),
       item('desk',3.2+1.3,r=>{box(r,2.85,1.02,.48,.85,.32,.06,{hatch:0});r.ln(P(2.9,1.3,0),P(2.9,1.3,.48),2);r.ln(P(3.65,1.3,0),P(3.65,1.3,.48),2);laptop(r,3.25,1.25,.55);}),stool(3.3,.75),
       table(2.55,2.25,.65,.6,r=>{plate(r,2.7,2.45,.55);plate(r,3,2.6,.55);cup(r,2.95,2.35,.55);}),stool(2.35,2.1),stool(3,1.95),stool(2.3,2.75),stool(3.45,2.45),sofa(.28,2.3,1.1),plant(.5,1.9),
