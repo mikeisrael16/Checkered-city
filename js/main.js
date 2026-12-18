@@ -99,6 +99,7 @@ function frame(){
     for(const[x,y,r,a]of lights){const s=toS(x,y),R=r*Z*k;if(s[0]*k<-R||s[0]*k>night.width+R||s[1]*k<-R||s[1]*k>night.height+R)continue;const q=ng.createRadialGradient(s[0]*k,s[1]*k,0,s[0]*k,s[1]*k,R);q.addColorStop(0,'rgba(0,0,0,'+a+')');q.addColorStop(.5,'rgba(0,0,0,'+a*.7+')');q.addColorStop(1,'rgba(0,0,0,0)');ng.fillStyle=q;ng.beginPath();ng.arc(s[0]*k,s[1]*k,R,0,6.29);ng.fill();}
     g.setTransform(1,0,0,1,0,0);g.drawImage(night,0,0,cv.width,cv.height);}
   g.setTransform(dpr,0,0,dpr,0,0);sky(T,we,nl);fireworks(T);labels(T);
+  if(window.SND){const b=S.bus(T),cp=S.places.camp,hr=(T%DAY)/3600;SND.tick({nl,Z,W,H,ph,cam,P,toS:(x,y)=>toS(x,y),people:peopleNow,openA,riverY:S.riverY,camp:P(cp.x+3,cp.y+3),burn:hr>6.4&&hr<22.3,bus:b&&{...b,sx:P(b.x+2,b.y)[0],sy:P(b.x+2,b.y)[1],key:Math.round(b.x0||0)+'_'+Math.floor(T/3600)}});}
   if(performance.now()-lastUI>500){lastUI=performance.now();ui(T,we);}
 }
 function drawP(o,T,ph){const{p,s}=o,c=P(s.x,s.y);g.save();
@@ -152,7 +153,8 @@ function home(){close();const m=S.stateOf(S.people[0],now()),c=m?P(m.x,m.y):P(31
 function whole(){close();const c=P(40,42);cam.x=c[0];cam.y=c[1];cam.z=Math.max(.16,Math.min(W/2700,H/1350));}
 sheet.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)return focusP(b.dataset.p);if(e.target.id==='share'){const u=location.href.split(/[?#]/)[0]+'#'+encodeURIComponent((S.byId[sel].nick||sel).replace('@',''));const ok=()=>e.target.textContent='Ссылка скопирована';navigator.clipboard?navigator.clipboard.writeText(u).then(ok,()=>prompt('Ссылка',u)):prompt('Ссылка',u);}});
 sheet.addEventListener('input',e=>{if(e.target.id==='find'){query=e.target.value;fill(now());}});
-$('#x').onclick=close;$('#bP').onclick=()=>mode==='people'?close():(close(),open('people'));$('#bN').onclick=()=>mode==='news'?close():(close(),open('news'));
+$('#x').onclick=close;document.addEventListener('click',e=>{if(e.target.closest('button,a')&&window.SND)SND.pop();});
+const sb=$('#bS'),sl=()=>{sb.textContent=window.SND&&SND.isOn()?'Звук вкл':'Звук выкл';sb.setAttribute('aria-pressed',window.SND&&SND.isOn()?'true':'false');};sb.onclick=e=>{e.stopPropagation();SND.setOn(!SND.isOn());};addEventListener('soundchange',sl);sl();$('#bP').onclick=()=>mode==='people'?close():(close(),open('people'));$('#bN').onclick=()=>mode==='news'?close():(close(),open('news'));
 let big=false;$('#bM').onclick=()=>{big=!big;big?whole():home();$('#bM').textContent=big?'Ближе':'Весь город';};
 
 /* ---------- касания ---------- */
@@ -166,7 +168,7 @@ const up=e=>{if(!pt.delete(e.pointerId))return;pd=0;if(e.type==='pointerup'&&mov
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0014));},{passive:false});
 function tap(x,y){const wx=(x-W/2)/cam.z+cam.x,wy=(y-H/2)/cam.z+cam.y,m=10/cam.z,D=h=>Math.abs(h.x-wx)<h.w+m&&Math.abs(h.y-wy)<h.h+m;
   const near=hits.filter(h=>(h.p||h.cat)&&D(h)&&!(h.p&&peopleNow.find(o=>o.p===h.p)?.s.inb&&openA[peopleNow.find(o=>o.p===h.p).s.inb.id]<.5)).sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy))[0];
-  if(near)return near.p?focusP(near.p.id):(close(),open('cat'));
+  if(near){if(window.SND){near.p?SND.babbleFor(near.p):SND.meow();}return near.p?focusP(near.p.id):(close(),open('cat'));}
   const b=hits.filter(h=>h.b&&((wx-h.x)/h.w)**2+((wy-h.y)/h.h)**2<1).sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy))[0];if(b){close();open('b',b.b.id);}else close();}
 
 /* ---------- проверочная перемотка: ?test=1 или 5 быстрых нажатий на часы ---------- */
