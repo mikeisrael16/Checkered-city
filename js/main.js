@@ -44,7 +44,7 @@ function ext(p,k){const b=k>=1?99:Math.floor(k*36),key=p.id+b;if(bCache.has(key)
   const r=new Rec('b'+p.id);if(b===99)A.EXT[p.type](r,p);else A.construction(r,p,b/36+.001);bCache.set(key,r);return r;}
 const inner=new Map(),interior=p=>{if(!inner.has(p.id))inner.set(p.id,A.interior(p));return inner.get(p.id);};
 const openC=new Map();
-function openObjs(p,k,T){const deco=p.type==='square'&&T>=S.parse('2026-12-30 17:30'),b=k>=1?20:Math.floor(k*20),key=p.id+b+deco;if(!openC.has(key)){const L=A.OPEN[p.type](p,b/20,{deco});openC.set(key,{L,gr:A.ground(p,b/20),deco});}return openC.get(key);}
+function openObjs(p,k,T){const deco=p.type==='square'&&T>=S.parse(C.treeLights),tree=p.type==='square'&&T>=S.parse(C.treeAt),b=k>=1?20:Math.floor(k*20),key=p.id+b+deco+tree;if(!openC.has(key)){const L=A.OPEN[p.type](p,b/20,{deco,tree});openC.set(key,{L,gr:A.ground(p,b/20),deco});}return openC.get(key);}
 let signRec=null,signN=-1;
 function sign(n){if(n!==signN){signN=n;const r=signRec=new Rec('sign');for(const x of[-44,44])r.ln([x,4],[x,-58],3.4);r.pl([[-62,-66],[62,-66],[62,-22],[-62,-22]],PAPER,2);r.txt('Город в Клетку',[0,-52],[1,0],[0,1],20,INK,'Caveat');r.txt('жителей: '+n,[0,-33],[1,0],[0,1],13);}return signRec;}
 

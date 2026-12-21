@@ -193,7 +193,7 @@ const OPEN={
   add(.85,obj('goal',4.7,3.5,r=>{r.ln(P(0,-.7,0),P(0,-.7,.75),2.2);r.ln(P(0,.7,0),P(0,.7,.75),2.2);r.ln(P(0,-.7,.75),P(0,.7,.75),2.2);for(let i=-.5;i<.7;i+=.2)r.ln(P(0,i,.75),P(.35,i,0),.5);for(let z=.2;z<.7;z+=.2)r.ln(P(.2,-.7,z),P(.2,.7,z),.5);}));
   add(.9,bench(2.4,.5));return L;},
  square(p,k=1,o={}){const L=[];if(k>.5)for(const[x,y]of[[1.1,1.1],[3,.7],[4.9,1.1]])L.push(bench(x,y));
-  if(k>.7)L.push(obj('bigfir'+(o.deco?1:0),3,3,r=>fir(r,190,o.deco)));return L;},
+  if(k>.7&&o.tree)L.push(obj('bigfir'+(o.deco?1:0),3,3,r=>fir(r,190,o.deco)));return L;},
  well(p,k=1){return[obj('well'+(k<1),1.1,.95,r=>{if(k>.3){const c=[0,0];r.pl([[-20,-18],[20,-18],[20,0],[10,7],[-10,7],[-20,0]],PAPER,1.4);for(let j=0;j<3;j++)for(let i=-2;i<3;i++)r.el(i*8+(j%2?4:0),-13+j*6,4,2.8,j%2?WASH:PAPER,.8);r.el(0,-18,20,9,PAPER,1.4);r.el(0,-18,14,6,DARK,1);}
    else{r.el(0,0,18,9,WASH,1.2);r.el(0,1,11,5,DARK,1);r.pl([[22,2],[46,2],[33,-12]],PAPER,1.2);r.hatch([[22,2],[46,2],[33,-12]],.3,3,.7);}
    if(k>.6){r.ln([-17,-18],[-17,-54],2.6);r.ln([17,-18],[17,-54],2.6);r.ln([-17,-40],[21,-40],2.2);r.ln([0,-40],[0,-26],.9);r.pl([[-4,-27],[4,-27],[3,-20],[-3,-20]],PAPER,1);}
