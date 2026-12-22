@@ -19,12 +19,12 @@ const founded=Math.floor(parse(C.founded)/DAY);
 
 /* ---- места и стройка ---- */
 const places={};
-for(const p of C.places){p.t0=p.start?parse(p.start):-Infinity;p.t1=p.end?parse(p.end):-Infinity;p.gone=p.until?parse(p.until):Infinity;p.enclosed=['house','dorm','wagon','mini','cabin','studio','shop','cafe'].includes(p.type);places[p.id]=p;}
+for(const p of C.places){p.t0=p.start?parse(p.start):-Infinity;p.t1=p.end?parse(p.end):-Infinity;p.gone=p.until?parse(p.until):Infinity;p.enclosed=['house','dorm','pvz','dance','sauna','wagon','mini','cabin','studio','shop','cafe'].includes(p.type);places[p.id]=p;}
 for(const r of C.roads){r.t0=parse(r.start);r.t1=parse(r.end);}
 const SHIFT=[[8,12],[13,17]];
 function workSecs(a,b,any){let s=0;for(let d=Math.floor(a/DAY);d<=Math.floor(b/DAY);d++){if(wd(d)===C.restDay&&!any)continue;
   for(const[x,y]of SHIFT)s+=Math.max(0,Math.min(b,d*DAY+y*3600)-Math.max(a,d*DAY+x*3600));}return s;}
-function progress(p,T){if(T>=p.gone)return -1;if(T>=p.t1)return 1;if(T<p.t0)return -1;p.total??=workSecs(p.t0,p.t1,p.anyDay)||1;return Math.min(.999,workSecs(p.t0,T,p.anyDay)/p.total);}
+function progress(p,T){if(T>=p.gone)return -1;if(p.work&&T>=p.t0&&T<p.t1){p.wk??=p.work.map(w=>[parse(w[0]),Math.min(parse(w[1]),p.t1)]);let a=0,b=0;for(const[x,y]of p.wk){if(y<=x)continue;b+=y-x;a+=Math.max(0,Math.min(T,y)-x);}return Math.min(.999,a/(b||1));}if(T>=p.t1)return 1;if(T<p.t0)return -1;p.total??=workSecs(p.t0,p.t1,p.anyDay)||1;return Math.min(.999,workSecs(p.t0,T,p.anyDay)/p.total);}
 const ready=(p,T)=>T>=p.t1;
 function activeSites(T){const L=C.places.filter(p=>T>=p.t0&&T<p.t1),u=L.filter(p=>p.urgent);return u.length?u:L;}
 
@@ -83,6 +83,10 @@ const SPOTS={
     any:[{x:1,y:1.2,d:3},{x:2.2,y:.7,d:3},{x:3.3,y:1.4,d:0},{x:2.6,y:2.6,d:1},{x:1.2,y:2.8,d:1},{x:3.9,y:2.6,d:2}]},
   mini:{sleep:[{x:.53,y:.68,bed:1}],eat:[{x:1.35,y:.8,d:0,sit:1}],read:[{x:1.35,y:.8,d:0,sit:1}],work:[{x:1.35,y:.8,d:0,sit:1}],rest:[{x:1.35,y:.8,d:0,sit:1}],any:[{x:1.0,y:1.55,d:0},{x:.75,y:1.5,d:1}]},
   cabin:{sleep:[{x:.71,y:.76,bed:1}],eat:[{x:1.45,y:1.75,d:1,sit:1}],read:[{x:1.45,y:1.75,d:1,sit:1}],work:[{x:1.95,y:1.15,d:0,sit:1}],rest:[{x:1.95,y:1.15,d:0,sit:1}],any:[{x:1.2,y:2.3,d:1},{x:2.2,y:2.3,d:0},{x:1.4,y:1.2,d:1},{x:.9,y:2.1,d:1}]},
+  pool:{warm:[...[0,1,2,3,4,5,6].map(i=>({x:.5+i*.8,y:.45,d:0})),...[0,1,2,3,4,5].map(i=>({x:.45,y:1.2+i*.8,d:1})),...[0,1,2,3,4,5].map(i=>({x:1.2+i*.8,y:5.6,d:2}))],party:[...[0,1,2,3,4,5,6].map(i=>({x:.5+i*.8,y:.45,d:0})),...[0,1,2,3,4,5].map(i=>({x:.45,y:1.2+i*.8,d:1})),...[0,1,2,3,4,5].map(i=>({x:1.2+i*.8,y:5.6,d:2})),...[0,1,2,3,4,5].map(i=>({x:5.6,y:1.2+i*.8,d:0})),...[0,1,2,3,4,5,6,7].map(i=>({x:-.4+i*.9,y:-.45,d:0})),...[0,1,2,3,4,5,6].map(i=>({x:-.5,y:.4+i*.9,d:1}))],any:[{x:.5,y:.5,d:1},{x:5.5,y:5.5,d:2},{x:.5,y:5.5,d:1},{x:3,y:.45,d:0}]},
+  sauna:{rest:[{x:.6,y:.55,d:1,sit:1},{x:1.1,y:.55,d:1,sit:1},{x:1.6,y:.55,d:1,sit:1},{x:2.1,y:.55,d:1,sit:1},{x:.8,y:1.0,d:1,sit:1},{x:1.4,y:1.0,d:1,sit:1}],any:[{x:1.2,y:2.2,d:1},{x:1.8,y:2.3,d:0},{x:1.0,y:1.6,d:1}]},
+  pvz:{sell:[{x:2.0,y:.95,d:0}],buy:[{x:1.6,y:2.2,d:3},{x:2.4,y:2.3,d:3},{x:1.2,y:2.6,d:2},{x:2.0,y:3.1,d:3},{x:1.4,y:3.4,d:1}],any:[{x:2,y:3,d:0},{x:3.2,y:2.4,d:3}]},
+  dance:{dance:[1,2,3,4].flatMap(i=>[1.3,2.5,3.7].map(j=>({x:j,y:1+i*.82,d:i%2}))),any:[{x:4.1,y:1.4,d:3},{x:3.4,y:4.1,d:0},{x:1.2,y:4.1,d:1}]},
   stop:{arrive:[{x:-2.3,y:.75,d:1},{x:-1.1,y:1.15,d:0},{x:.1,y:1.6,d:1},{x:1.3,y:.9,d:0},{x:2.4,y:1.4,d:0},{x:-3.3,y:1.7,d:1},{x:-1.9,y:2.3,d:1},{x:-.6,y:2.6,d:0},{x:.9,y:2.4,d:1},{x:2.1,y:2.9,d:0},{x:-4.3,y:.9,d:1},{x:3.4,y:2.1,d:0},{x:-3.0,y:3.2,d:1},{x:1.2,y:3.4,d:0}],any:[{x:3.4,y:.7,d:0},{x:3.9,y:1.5,d:0},{x:3.0,y:1.9,d:0},{x:-3.6,y:1.2,d:1},{x:-4.2,y:.6,d:1},{x:-3.1,y:1.9,d:1},{x:4.8,y:1,d:0},{x:-4.9,y:1.5,d:1},{x:5.4,y:1.8,d:0},{x:-2.2,y:2.5,d:1},{x:2.2,y:2.6,d:0},{x:4.4,y:2.2,d:0},{x:-5.6,y:.7,d:1},{x:6,y:1,d:0},{x:-3.8,y:2.8,d:1},{x:3.6,y:3,d:0},{x:-6.4,y:1.6,d:1},{x:6.8,y:1.8,d:0},{x:-5,y:3.4,d:1},{x:5,y:3.5,d:0},{x:-1,y:3.8,d:1},{x:7.4,y:.6,d:0},{x:-7.2,y:.5,d:1},{x:0.4,y:4.2,d:0},{x:2.8,y:4.1,d:0},{x:-2.6,y:4.3,d:1}]},
 };
 /* как ведут себя во время занятия: поза, как часто бродят, чем заняты на прогулке */
@@ -127,8 +131,8 @@ const SLOT=52;
 function spotFor(p,s,k){ /* где стоит человек в k-й отрезок занятия */
   const pl=s.place,A=ACT[s.act]||ACT.walk;
   if(s.site&&pl.id!=='camp'){ /* вокруг стройплощадки */
-    const z=pl.size,per=[[-.35,z*.25,1],[-.35,z*.7,1],[z*.2,z+.35,3],[z*.5,z+.4,3],[z*.8,z+.35,3],[z+.35,z*.8,2],[z+.4,z*.5,2],[z+.35,z*.2,0]];
-    const c=per[(p.n*2+(p.resident?1:0)+Math.floor(hash(p.id,s.t0,k)*8))%8];const a=p.n*1.57;return{x:pl.x+c[0]+Math.cos(a)*.22,y:pl.y+c[1]+Math.sin(a)*.22,d:c[2],pose:A.side?A.side[Math.floor(hash(p.id,s.t0,k,'s')*A.side.length)]:A.pose};}
+    const z=pl.size,per=[];for(const o of[.4,1.15])for(let i=0;i<4;i++){const f=(i+.5+(o>1?.5:0))/4.5;per.push([-o,z*f,1],[z*f,z+o,3],[z+o,z*(1-f),2]);}
+    const c=per[(p.n*2+(p.resident?1:0)+Math.floor(hash(p.id,s.t0,k)*per.length))%per.length];const a=p.n*1.57;return{x:pl.x+c[0]+Math.cos(a)*.22,y:pl.y+c[1]+Math.sin(a)*.22,d:c[2],pose:A.side?A.side[Math.floor(hash(p.id,s.t0,k,'s')*A.side.length)]:A.pose};}
   const S=SPOTS[pl.type]||SPOTS.nature,own=S[s.act]||S.any,roam=k>0&&hash(p.id,s.t0,k)<A.roam;
   let o,pose=A.pose;
   if(s.act==='sleep')o=(S.sleep||S.any)[(pl.id===p.firstHome?p.bedB:p.bedN)%(S.sleep||S.any).length];
