@@ -19,7 +19,7 @@ const founded=Math.floor(parse(C.founded)/DAY);
 
 /* ---- места и стройка ---- */
 const places={};
-for(const p of C.places){p.t0=p.start?parse(p.start):-Infinity;p.t1=p.end?parse(p.end):-Infinity;p.gone=p.until?parse(p.until):Infinity;p.enclosed=['house','dorm','pvz','dance','sauna','wagon','mini','cabin','studio','shop','cafe'].includes(p.type);places[p.id]=p;}
+for(const p of C.places){p.t0=p.start?parse(p.start):-Infinity;p.t1=p.end?parse(p.end):-Infinity;p.gone=p.until?parse(p.until):Infinity;p.enclosed=['house','dorm','pvz','dance','sauna','music','library','psy','sawmill','wagon','mini','cabin','studio','shop','cafe'].includes(p.type);places[p.id]=p;}
 for(const r of C.roads){r.t0=parse(r.start);r.t1=parse(r.end);}
 const SHIFT=[[8,12],[13,17]];
 function workSecs(a,b,any){let s=0;for(let d=Math.floor(a/DAY);d<=Math.floor(b/DAY);d++){if(wd(d)===C.restDay&&!any)continue;
@@ -86,6 +86,10 @@ const SPOTS={
   pool:{warm:[...[0,1,2,3,4,5,6].map(i=>({x:.5+i*.8,y:.45,d:0})),...[0,1,2,3,4,5].map(i=>({x:.45,y:1.2+i*.8,d:1})),...[0,1,2,3,4,5].map(i=>({x:1.2+i*.8,y:5.6,d:2}))],party:[...[0,1,2,3,4,5,6].map(i=>({x:.5+i*.8,y:.45,d:0})),...[0,1,2,3,4,5].map(i=>({x:.45,y:1.2+i*.8,d:1})),...[0,1,2,3,4,5].map(i=>({x:1.2+i*.8,y:5.6,d:2})),...[0,1,2,3,4,5].map(i=>({x:5.6,y:1.2+i*.8,d:0})),...[0,1,2,3,4,5,6,7].map(i=>({x:-.4+i*.9,y:-.45,d:0})),...[0,1,2,3,4,5,6].map(i=>({x:-.5,y:.4+i*.9,d:1}))],any:[{x:.5,y:.5,d:1},{x:5.5,y:5.5,d:2},{x:.5,y:5.5,d:1},{x:3,y:.45,d:0}]},
   sauna:{rest:[{x:.6,y:.55,d:1,sit:1},{x:1.1,y:.55,d:1,sit:1},{x:1.6,y:.55,d:1,sit:1},{x:2.1,y:.55,d:1,sit:1},{x:.8,y:1.0,d:1,sit:1},{x:1.4,y:1.0,d:1,sit:1}],any:[{x:1.2,y:2.2,d:1},{x:1.8,y:2.3,d:0},{x:1.0,y:1.6,d:1}]},
   pvz:{sell:[{x:2.0,y:.95,d:0}],buy:[{x:1.6,y:2.2,d:3},{x:2.4,y:2.3,d:3},{x:1.2,y:2.6,d:2},{x:2.0,y:3.1,d:3},{x:1.4,y:3.4,d:1}],any:[{x:2,y:3,d:0},{x:3.2,y:2.4,d:3}]},
+  music:{sing:[{x:1.4,y:1.6,d:0},{x:2.9,y:2.2,d:3},{x:3.7,y:2.5,d:2},{x:2.6,y:3.3,d:3},{x:3.5,y:3.6,d:2}],guitar:[{x:2.7,y:1.9,d:0,sit:1},{x:3.5,y:2.2,d:0,sit:1},{x:2.4,y:2.9,d:0,sit:1}],any:[{x:1.6,y:3.6,d:1},{x:3,y:4.1,d:0},{x:4.1,y:2.5,d:3}]},
+  library:{read:[{x:1.6,y:1.8,d:0,sit:1},{x:2.3,y:1.8,d:0,sit:1},{x:1.6,y:2.85,d:3,sit:1},{x:2.3,y:2.85,d:3,sit:1},{x:3.2,y:2.8,d:0,sit:1},{x:3.2,y:3.85,d:3,sit:1}],any:[{x:1.2,y:.9,d:3},{x:2.6,y:.9,d:3},{x:3.9,y:1.2,d:3},{x:4.1,y:2.6,d:2}]},
+  psy:{rest:[{x:1.1,y:1.45,d:0,sit:1},{x:2.7,y:2.3,d:2,sit:1}],any:[{x:1.6,y:2.9,d:1},{x:2.4,y:1.2,d:0}]},
+  sawmill:{saw:[{x:2.6,y:2.9,d:3},{x:1.4,y:2.9,d:3},{x:3.6,y:2.6,d:2},{x:4.5,y:1.4,d:3}],any:[{x:2.9,y:4.6,d:0},{x:1.2,y:1.4,d:1},{x:5.0,y:3.0,d:2}]},
   dance:{dance:[1,2,3,4].flatMap(i=>[1.3,2.5,3.7].map(j=>({x:j,y:1+i*.82,d:i%2}))),any:[{x:4.1,y:1.4,d:3},{x:3.4,y:4.1,d:0},{x:1.2,y:4.1,d:1}]},
   stop:{arrive:[{x:-2.3,y:.75,d:1},{x:-1.1,y:1.15,d:0},{x:.1,y:1.6,d:1},{x:1.3,y:.9,d:0},{x:2.4,y:1.4,d:0},{x:-3.3,y:1.7,d:1},{x:-1.9,y:2.3,d:1},{x:-.6,y:2.6,d:0},{x:.9,y:2.4,d:1},{x:2.1,y:2.9,d:0},{x:-4.3,y:.9,d:1},{x:3.4,y:2.1,d:0},{x:-3.0,y:3.2,d:1},{x:1.2,y:3.4,d:0}],any:[{x:3.4,y:.7,d:0},{x:3.9,y:1.5,d:0},{x:3.0,y:1.9,d:0},{x:-3.6,y:1.2,d:1},{x:-4.2,y:.6,d:1},{x:-3.1,y:1.9,d:1},{x:4.8,y:1,d:0},{x:-4.9,y:1.5,d:1},{x:5.4,y:1.8,d:0},{x:-2.2,y:2.5,d:1},{x:2.2,y:2.6,d:0},{x:4.4,y:2.2,d:0},{x:-5.6,y:.7,d:1},{x:6,y:1,d:0},{x:-3.8,y:2.8,d:1},{x:3.6,y:3,d:0},{x:-6.4,y:1.6,d:1},{x:6.8,y:1.8,d:0},{x:-5,y:3.4,d:1},{x:5,y:3.5,d:0},{x:-1,y:3.8,d:1},{x:7.4,y:.6,d:0},{x:-7.2,y:.5,d:1},{x:0.4,y:4.2,d:0},{x:2.8,y:4.1,d:0},{x:-2.6,y:4.3,d:1}]},
 };
@@ -93,7 +97,7 @@ const SPOTS={
 const ACT={craft:{pose:'cook',roam:.15,side:['cook','think','clap']},dance:{pose:'dance',roam:.35,side:['dance','clap','jump','dance']},film:{pose:'phone',roam:.6,side:['phone','point','phone','think']},sing:{pose:'wave',roam:.3,side:['clap','wave','dance','wave']},yoga:{pose:'yoga',roam:.12,side:['yoga','stretch']},arrive:{pose:'stand',roam:.35,side:['wave','stand','phone','point']},greet:{pose:'wave',roam:.3,side:['wave','clap','wave']},sleep:{pose:'sleep',roam:0},eat:{pose:'eat',roam:.04},work:{pose:'type',roam:.16,side:['cup','think','stretch']},inspect:{pose:'point',roam:.75,side:['point','think','stand']},
   warm:{pose:'warm',roam:.3,side:['warm','stand','cup']},play:{pose:'wave',roam:.55,side:['wave','clap','stand']},ball:{pose:'kick',roam:.85,side:['kick','jump','kick']},walk:{pose:'stand',roam:.7,side:['stand','point','wave','phone']},
   rest:{pose:'sit',roam:.12,side:['cup','stretch']},read:{pose:'read',roam:.08,side:['stretch','cup']},cook:{pose:'cook',roam:.4,side:['cook','cup','stand']},toys:{pose:'toys',roam:.3,side:['jump','toys']},
-  buy:{pose:'shop',roam:.6,side:['shop','think','point']},sell:{pose:'stand',roam:0},build:{pose:'hammer',roam:.6,side:['hammer','saw','hammer','shovel','point']},guitar:{pose:'clap',roam:.04},
+  buy:{pose:'shop',roam:.6,side:['shop','think','point']},sell:{pose:'stand',roam:0},build:{pose:'hammer',roam:.6,side:['hammer','saw','hammer','shovel','point']},guitar:{pose:'clap',roam:.04},saw:{pose:'hammer',roam:.3,side:['saw','hammer','point']},
   fish:{pose:'fish',roam:.05},party:{pose:'dance',roam:.35,side:['dance','wave','clap','jump','cup']},decorate:{pose:'reach',roam:.6,side:['reach','point','clap']}};
 
 /* ---- люди ---- */
@@ -145,7 +149,7 @@ function spotFor(p,s,k){ /* где стоит человек в k-й отрез�
   const w=o.bed||o.sit||o.floor?0:.3,a=(p.n+(p.crew?C.residents.length:0))*2.4;
   return{x:pl.x+o.x+Math.cos(a)*w,y:pl.y+o.y+Math.sin(a)*w,d:o.d||0,bed:o.bed,sit:o.sit,floor:o.floor,pose};
 }
-const inside=(x,y)=>{for(const p of C.places)if(p.enclosed&&x>=p.x&&x<p.x+p.size&&y>=p.y&&y<p.y+p.size)return p;return null;};
+const inside=(x,y,T=-Infinity)=>{for(const p of C.places)if(p.enclosed&&T<p.gone&&x>=p.x&&x<p.x+p.size&&y>=p.y&&y<p.y+p.size)return p;return null;};
 const speedOf=p=>p.family==='sht'?.62:.72+hash(p.id,'sp')*.12;
 function poly(p,A,plA,B,plB){
   let pts=[[A.x,A.y]];
@@ -181,7 +185,7 @@ function stateOf(p,T){
   const r=posIn(p,s,T,0);
   /* огонь, ёлку и колодец обходим, а не проходим насквозь */
   for(const[id,cx,cy,R]of SOLID){const q=places[id];if(!q||T<q.t0)continue;const dx=r.x-q.x-cx,dy=r.y-q.y-cy,d=Math.hypot(dx,dy);if(d<R){const k=R/(d||1);r.x=q.x+cx+(d?dx*k:R);r.y=q.y+cy+dy*k;}}
-  r.seg=s;r.place=s.place;r.inb=inside(r.x,r.y);
+  r.seg=s;r.place=s.place;r.inb=inside(r.x,r.y,T);
   r.text=r.moving?'Идёт: '+s.place.name:s.text;
   /* реплики */
   if(s.act!=='sleep'&&p.say){const u=T+p.n*37+(p.crew?19:0),q=Math.floor(u/41);if(u%41<6.5&&hash(p.id,q,'say')<.42)r.say=p.say[Math.floor(hash(p.id,q,'w')*p.say.length)];}

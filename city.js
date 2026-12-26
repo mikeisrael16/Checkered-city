@@ -82,6 +82,15 @@ window.CITY = {
     { id:'dorm7', type:'dorm', x:66, y:62, size:4, name:'Общий дом № 7', where:'дома', style:1, urgent:true,
       start:'2026-12-20 12:00', end:'2026-12-20 16:40' },
 
+    /* идеи подписчиков, неделя 2: строим 26–27 декабря */
+    { id:'musicschool', type:'music', x:74, y:35, size:5, name:'Музыкальная школа', where:'в музыкальной школе', fallback:'square', idea:'@mamin.brend', urgent:true,
+      start:'2026-12-26 17:00', end:'2026-12-27 16:50', work:[['2026-12-26 17:00','2026-12-26 21:00'],['2026-12-27 08:30','2026-12-27 17:00']] },
+    { id:'library', type:'library', x:51, y:44, size:5, name:'Библиотека', where:'в библиотеке', fallback:'camp', idea:'@davay_porusski', urgent:true,
+      start:'2026-12-26 17:00', end:'2026-12-27 16:40', work:[['2026-12-26 17:00','2026-12-26 21:00'],['2026-12-27 08:30','2026-12-27 17:00']] },
+    { id:'psy', type:'psy', x:57, y:45, size:4, name:'Кабинет психолога', where:'в кабинете психолога', fallback:'camp', idea:'@elizaveta27004', urgent:true,
+      start:'2026-12-26 17:00', end:'2026-12-27 16:20', work:[['2026-12-26 17:00','2026-12-26 21:00'],['2026-12-27 08:30','2026-12-27 17:00']] },
+    { id:'sawmill', type:'sawmill', x:5, y:34, size:6, name:'Деревообрабатывающий завод', where:'на деревообрабатывающем заводе', fallback:'forest', idea:'@gresh.nik98', urgent:true,
+      start:'2026-12-26 17:00', end:'2026-12-27 16:55', work:[['2026-12-26 17:00','2026-12-26 21:00'],['2026-12-27 08:30','2026-12-27 17:00']] },
     /* идеи подписчиков: строим всем городом 22–23 декабря */
     { id:'pool', type:'pool', x:44, y:52, size:6, name:'Горячий бассейн', where:'у бассейна', fallback:'camp', idea:'@tochka_fokysa74', urgent:true,
       start:'2026-12-22 17:00', end:'2026-12-23 17:50', work:[['2026-12-22 17:00','2026-12-22 21:00'],['2026-12-23 08:30','2026-12-23 17:50']] },
@@ -1289,5 +1298,24 @@ window.CITY = {
       news:'Хоровод вокруг ёлки. Семёныч держит стремянку на всякий случай.' },
     { from:'2026-12-31 22:00', to:'2027-01-01 00:45', who:'all', place:'square', act:'party', text:'Встречает Новый год на площади',
       news:'Город встречает свой первый Новый год!', fireworks:true },
+    /* стройка 26–27 декабря: идеи @mamin.brend, @davay_porusski, @elizaveta27004, @gresh.nik98 */
+    { from:'2026-12-26 17:00', to:'2026-12-26 21:00', who:['semenych','vera','tolik','gena'], place:'@site', act:'build', text:'Строит: {стройка}',
+      news:'Началась стройка: музыкальная школа, библиотека, кабинет психолога и деревообрабатывающий завод!' },
+    { from:'2026-12-26 17:00', to:'2026-12-26 19:30', who:['mamin','ruski','liza','level','kot','vlad','artem','krylov','neo','valentin'], place:'@site', act:'build', text:'Помогает строить: {стройка}' },
+    { from:'2026-12-27 08:30', to:'2026-12-27 17:00', who:['semenych','vera','tolik','gena'], place:'@site', act:'build', text:'Строит: {стройка}' },
+    { from:'2026-12-27 09:00', to:'2026-12-27 10:55', who:['mamin','ruski','liza','dream','kadr','zap','yura','elena'], place:'@site', act:'build', text:'Помогает строить: {стройка}' },
+    { from:'2026-12-27 17:00', to:'2026-12-27 18:20', who:'all', place:'square', act:'party', text:'Празднует открытие четырёх новых зданий',
+      news:'Открылись музыкальная школа, библиотека, кабинет психолога и деревообрабатывающий завод! Спасибо авторам идей.' },
   ],
 };
+
+/* жизнь в новых зданиях после открытия (идут первыми — особые события их перекрывают) */
+(function(){const C=window.CITY,E=[],d0=Date.UTC(2026,11,28);
+  for(let i=0;i<14;i++){const d=new Date(d0+i*864e5).toISOString().slice(0,10),f=(a,b,who,place,act,text)=>E.push({from:d+' '+a,to:d+' '+b,who,place,act,text});
+    f('14:30','16:20',['veral'],'musicschool','sing','Даёт урок вокала {где}');
+    f('15:00','16:10',['mamin'],'musicschool','sing','Поёт на уроке вокала');
+    f('14:30','16:20',['ruski'],'library','read','Читает книги {где}');
+    f('11:00','12:20',['elena','asya'],'library','read','Читает {где}');
+    f('15:00','16:20',['liza'],'psy','rest','Пьёт чай {где}');
+    f('13:30','16:50',['tolik','gena'],'sawmill','saw','Пилит доски {где}');}
+  C.events.unshift(...E);})();

@@ -56,7 +56,7 @@ function gable(r,x0,x1,y0,y1,h,rh,o={}){const e=.28,m=(y0+y1)/2,X0=x0-e,X1=x1+e,
   r.ln(P(X1,y0-e,h-ey-.02),P(X1,m,h+rh),2.2);r.ln(P(X1,m,h+rh),P(X1,y1+e,h-ey),2.2);r.ln(P(X0,m,h+rh),P(X1,m,h+rh),2);}
 function awning(r,x0,x1,y,z,d=.7){const n=Math.round((x1-x0)/.28);for(let i=0;i<n;i++){const a=x0+(x1-x0)*i/n,b=x0+(x1-x0)*(i+1)/n,q=[P(a,y,z),P(b,y,z),P(b,y+d,z-.3),P(a,y+d,z-.3)];r.pl(q,i%2?DARK:PAPER,.8);const c=P((a+b)/2,y+d,z-.34);r.el(c[0],c[1],4.6,3.4,i%2?DARK:PAPER,.8);}}
 
-const MZ={house:{m:.22,h:1.45,rh:1.35},wagon:{m:.2,h:1.25,rh:.2},studio:{m:.2,h:1.85,rh:0},shop:{m:.2,h:1.6,rh:0},cafe:{m:.2,h:1.5,rh:1.1},dance:{m:.2,h:1.85,rh:0},pvz:{m:.2,h:1.6,rh:0},sauna:{m:.2,h:1.2,rh:1.15},dorm:{m:.22,h:1.45,rh:1.35},mini:{m:.16,h:1.12,rh:.2},cabin:{m:.2,h:1.2,rh:1.15}};
+const MZ={house:{m:.22,h:1.45,rh:1.35},wagon:{m:.2,h:1.25,rh:.2},studio:{m:.2,h:1.85,rh:0},shop:{m:.2,h:1.6,rh:0},cafe:{m:.2,h:1.5,rh:1.1},dance:{m:.2,h:1.85,rh:0},pvz:{m:.2,h:1.6,rh:0},sauna:{m:.2,h:1.2,rh:1.15},dorm:{m:.22,h:1.45,rh:1.35},mini:{m:.16,h:1.12,rh:.2},cabin:{m:.2,h:1.2,rh:1.15},music:{m:.2,h:1.85,rh:0},library:{m:.2,h:1.95,rh:0},psy:{m:.22,h:1.45,rh:1.15},sawmill:{m:.2,h:1.9,rh:1.45}};
 
 /* ---------- здания снаружи ---------- */
 function ideaSign(r,x,y,nick){if(!nick)return;r.ln(P(x,y,0),P(x,y,1.05),2.4);r.ln(P(x+.9,y,0),P(x+.9,y,1.05),2.4);const q=qY(x-.35,x+1.25,y+.01,.6,1.14);r.pl(q,PAPER,1.6);textY(r,'ИДЕЯ',x+.45,y+.02,1.0,9);textY(r,nick,x+.45,y+.02,.77,Math.min(8,150/nick.length));}
@@ -116,6 +116,39 @@ const EXT={
   r.pl(qY(.4,1.55,b,.35,1.05),GLASS,1.3);r.pl(qY(2.5,3.6,b,.35,1.05),GLASS,1.3);doorY(r,1.75,b);winX(r,b,1.3,.5,.9,.6);box(r,1,1,1.9,.35,.35,.95);gable(r,a,b,a,b,h,rh,{dark:true});awning(r,.3,3.7,b,1.28,.5);
   {const c=P(2,b+.1,1.62);r.pl([[c[0]-44,c[1]-32],[c[0]+44,c[1]+12],[c[0]+44,c[1]+32],[c[0]-44,c[1]-12]],PAPER,1.6);r.txt('КЛЯКСА',[c[0],c[1]],[1,.5],[0,1],16);}},
 };
+/* общий корпус с плоской крышей и вывеской */
+function hall(r,s,h,label,fs,dark){const a=.2,b=s-.2,c=s/2;shadow(r,a,b,a,b,1);r.pl(qY(a,b,b,0,h),PAPER,1.6);r.pl(qX(b,a,b,0,h),PAPER,1.6);r.hatch(qX(b,a,b,0,h),1.1,5,.5);
+  const xs=[];for(let x=.5;x<c-.75;x+=.9)xs.push(x);for(let x=c+.65;x<b-.6;x+=.9)xs.push(x);
+  for(const x of xs){r.pl(qY(x,x+.6,b,.35,1.3),GLASS,1.3);r.ln(P(x+.3,b,.35),P(x+.3,b,1.3),.8);r.ln(P(x+.1,b,.6),P(x+.25,b,.95),.5);}
+  for(let y=.6;y<b-.8;y+=1.3){r.pl(qX(b,y,y+.9,.35,1.3),GLASS,1.3);r.ln(P(b,y+.45,.35),P(b,y+.45,1.3),.8);}
+  r.pl(qY(c-.55,c+.55,b,0,1.25),GLASS,1.6);r.ln(P(c,b,0),P(c,b,1.25),1.2);r.ln(P(c-.07,b,.5),P(c-.07,b,.75),1.6);r.ln(P(c+.07,b,.5),P(c+.07,b,.75),1.6);
+  r.pl(qZ(a,b,a,b,h),PAPER,1.5);r.pl(qZ(a+.18,b-.18,a+.18,b-.18,h-.03),WASH,.9);
+  if(label){r.pl(qY(.4,s-.4,b+.04,h-.12,h+.5),dark?INK:PAPER,1.4);textY(r,label,c,b+.05,h+.19,fs,dark?PAPER:INK);}}
+Object.assign(EXT,{
+ music(r,p){const s=5,{h}=MZ.music,b=s-.2;hall(r,s,h,'МУЗЫКАЛЬНАЯ ШКОЛА',12.5,true);box(r,1,1,h,.6,.5,.35);
+  for(let i=0;i<9;i++){const x=.55+i*.12;r.pl(qY(x,x+.1,b+.02,.12,.3),i%3===1?INK:PAPER,.6);}for(let i=0;i<9;i++){const x=3.35+i*.12;r.pl(qY(x,x+.1,b+.02,.12,.3),i%3===1?INK:PAPER,.6);}
+  {const c=P(3.7,3.7,h+.1);r.ln(P(3.7,3.7,h),[c[0],c[1]],2.2);r.el(c[0]-9,c[1]-6,8,6,INK,1.4);r.el(c[0]+12,c[1]-10,8,6,INK,1.4);r.ln([c[0]-2,c[1]-6],[c[0]-2,c[1]-36],2.6);r.ln([c[0]+19,c[1]-10],[c[0]+19,c[1]-40],2.6);r.ln([c[0]-2,c[1]-36],[c[0]+19,c[1]-40],5);r.ln([c[0]-2,c[1]-29],[c[0]+19,c[1]-33],3);}
+  ideaSign(r,-.15,5.25,p.idea);},
+ library(r,p){const s=5,{h}=MZ.library,b=s-.2,y=b+.32;hall(r,s,h,null);
+  r.pl(qZ(.3,s-.3,b,y+.1,0),WASH,1.2);r.pl(qY(.3,s-.3,y+.1,-.01,.1),PAPER,1.1);
+  for(const x of[.55,1.45,3.55,4.45]){r.pl(qY(x-.09,x+.09,y,.1,h),PAPER,1.3);r.ln(P(x,y,.15),P(x,y,h-.1),.5);}
+  r.pl(qY(.3,s-.3,y,h,h+.22),PAPER,1.5);r.pl([P(.3,y,h+.22),P(s-.3,y,h+.22),P(s/2,y,h+.95)],PAPER,1.6);r.pl([P(.75,y,h+.3),P(s-.75,y,h+.3),P(s/2,y,h+.82)],WASH,.8);
+  r.pl(qY(.7,s-.7,y+.01,h-.42,h-.08),INK,1.3);textY(r,'БИБЛИОТЕКА',s/2,y+.02,h-.26,13,PAPER);
+  {const c=P(s/2,y,h+.5);r.pl([[c[0]-11,c[1]-5],[c[0],c[1]-1],[c[0],c[1]+6],[c[0]-11,c[1]+2]],PAPER,1.1);r.pl([[c[0]+11,c[1]-5],[c[0],c[1]-1],[c[0],c[1]+6],[c[0]+11,c[1]+2]],PAPER,1.1);}
+  ideaSign(r,-.15,5.45,p.idea);},
+ psy(r,p){const{m,h,rh}=MZ.psy,a=m,b=4-m;shadow(r,a,b,a,b,.9);r.pl(qY(a,b,b,0,h),PAPER,1.5);r.pl(qX(b,a,b,0,h),PAPER,1.5);tex(r,'board',a,b,a,b,h);r.hatch(qX(b,a,b,0,h),1.1,4.4,.5);
+  r.pl(qY(.45,1.35,b,.4,1.1),GLASS,1.3);r.ln(P(.9,b,.4),P(.9,b,1.1),.8);r.pl(qY(2.65,3.55,b,.4,1.1),GLASS,1.3);r.ln(P(3.1,b,.4),P(3.1,b,1.1),.8);doorY(r,1.72,b,.56,1.12);winX(r,b,1.3,.45,.9,.6);
+  gable(r,a,b,a,b,h,rh,{});r.pl(qY(.55,3.45,b+.03,1.18,1.42),PAPER,1.3);textY(r,'КАБИНЕТ ПСИХОЛОГА',2,b+.04,1.3,9.5);
+  for(const x of[.5,3.25]){box(r,x,b+.1,0,.25,.25,.22,{hatch:2.4});const c=P(x+.12,b+.22,.22);for(let i=0;i<6;i++){const q=i/6*3.14+3.14;r.ln(c,[c[0]+Math.cos(q)*8,c[1]+Math.sin(q)*9],1);}}
+  box(r,2.35,b+.15,0,.7,.2,.22,{hatch:2.6});ideaSign(r,-.15,4.25,p.idea);},
+ sawmill(r,p){const s=6,{m,h,rh}=MZ.sawmill,a=m,b=s-m;shadow(r,a,b,a,b,1.1);r.pl(qY(a,b,b,0,h),PAPER,1.6);r.pl(qX(b,a,b,0,h),PAPER,1.6);tex(r,'board',a,b,a,b,h);r.hatch(qX(b,a,b,0,h),1.1,4.6,.5);
+  r.pl(qY(2.2,3.8,b,0,1.45),DARK,1.6);r.ln(P(3,b,0),P(3,b,1.45),1.2);r.ln(P(2.2,b,0),P(3,b,1.45),.8);r.ln(P(3,b,0),P(2.2,b,1.45),.8);r.ln(P(3,b,0),P(3.8,b,1.45),.8);r.ln(P(3.8,b,0),P(3,b,1.45),.8);
+  for(const x of[.6,4.5])r.pl(qY(x,x+.8,b,.6,1.2),GLASS,1.3);for(const y of[.8,2.6,4.1])winX(r,b,y,.6,.9,.6);
+  box(r,4.4,1.2,h,.45,.45,1.4,{hatch:2.4});gable(r,a,b,a,b,h,rh,{dark:true});
+  r.pl(qY(.35,s-.35,b+.04,h-.05,h+.42),PAPER,1.5);textY(r,'ДЕРЕВООБРАБАТЫВАЮЩИЙ ЗАВОД',s/2,b+.05,h+.18,11.5);
+  for(let j=0;j<3;j++)for(let i=0;i<4-j;i++){const y=.7+i*.32+j*.16,z=.15+j*.27;r.pl(qY(b+.15,b+1.6,y+.3,z-.14,z+.14),PAPER,1);const c=P(b+1.6,y+.15,z);r.el(c[0],c[1],5,6.5,PAPER,1.1);r.el(c[0],c[1],2,2.6,PAPER,.6);}
+  for(let j=0;j<5;j++)box(r,b+.2,3.6,j*.08,1.3,.6,.08,{hatch:0,w:.8});ideaSign(r,-.15,6.25,p.idea);},
+});
 EXT.dorm=(r,p)=>EXT.house(r,p);
 /* ---------- этапы стройки ---------- */
 const DIM={house:4,shop:4,cafe:4,studio:5,wagon:3};
@@ -133,7 +166,7 @@ function construction(r,p,k){
   const w=Math.min(1,(k-.22)/.5),h=.1+(D.h-.1)*w,flat=D.rh===0;
   /* дальние стены изнутри, потом ближние с проёмами */
   r.pl(qY(a,b,a,.1,h),WASH,1.2);r.pl(qX(a,a,b,.1,h),WASH,1.2);r.hatch(qX(a,a,b,.1,h),1.2,5,.5);
-  const holes=p.type==='cabin'||p.type==='sauna'?[[.5,.98],[1.23,1.75],[2.02,2.5]]:p.type==='studio'||p.type==='dance'?[[.5,1.2],[1.55,2.75],[3.1,3.8],[3.95,4.6]]:[[.65,1.25],[1.75,2.3],[2.75,3.35]];
+  const holes=p.type==='cabin'||p.type==='sauna'?[[.5,.98],[1.23,1.75],[2.02,2.5]]:p.type==='studio'||p.type==='dance'||p.type==='music'||p.type==='library'?[[.5,1.2],[1.55,2.75],[3.1,3.8],[3.95,4.6]]:[[.65,1.25],[1.75,2.3],[2.75,3.35]];
   const front=(zt)=>{let x=a;for(const[c,d]of holes){r.pl(qY(x,c,b,.1,zt),PAPER,1.2);const door=d-c<.56||d-c>1;const lo=door?.1:Math.min(zt,.5),hi=1.12;if(!door)r.pl(qY(c,d,b,.1,lo),PAPER,1);if(zt>hi)r.pl(qY(c,d,b,hi,zt),PAPER,1);x=d;}r.pl(qY(x,b,b,.1,zt),PAPER,1.2);};
   front(h);r.pl(qX(b,a,b,.1,h),PAPER,1.3);tex(r,'brick',a,b,a,b,h);r.hatch(qX(b,a,b,.1,h),1.1,5,.5);
   if(w<1){for(let x=a;x<b-.2;x+=.3)if(r.r()<.6)box(r,x,b-.14,h,.26,.14,.1,{hatch:0,w:.8});for(let y=a;y<b-.2;y+=.3)if(r.r()<.6)box(r,b-.14,y,h,.14,.26,.1,{hatch:2,w:.8});}
@@ -183,6 +216,20 @@ function interior(p){
   }else if(p.type==='sauna'){winX(back,a,1.6,.55,.6,.45);it=[item('bench1',.6+.6,r=>{box(r,.3,.3,0,2.4,.5,.6,{hatch:2.8});box(r,.3,.8,0,2.4,.4,.32,{hatch:2.8});for(let x=.4;x<2.7;x+=.25)r.ln(P(x,.8,.6),P(x,.3,.6),.5);}),item('stove',2.3+2.0,r=>{box(r,2.0,1.75,0,.5,.5,.55,{hatch:2.4});for(let i=0;i<6;i++){const c=P(2.1+(i%3)*.15,1.85+Math.floor(i/3)*.15,.6);r.el(c[0],c[1],3.6,2.6,PAPER,.8);}}),item('bucket',.7+2.3,r=>{const c=P(.7,2.3);r.pl([[c[0]-6,c[1]-11],[c[0]+6,c[1]-11],[c[0]+5,c[1]],[c[0]-5,c[1]]],PAPER,1.2);r.ln([c[0]+6,c[1]-11],[c[0]+12,c[1]-16],1.2);})];
   }else if(p.type==='dance'){back.pl(qY(.45,4.55,a+.02,.15,1.5),GLASS,1.4);for(let x=.7;x<4.5;x+=.55)back.ln(P(x,a+.02,.3),P(x+.25,a+.02,1.3),.6,WASH2);back.ln(P(.45,a+.15,.75),P(4.55,a+.15,.75),2.2);for(const x of[.8,2.5,4.2])back.ln(P(x,a+.15,.75),P(x,a+.02,.75),1.4);
     back.pl(qX(a+.02,.6,4.4,.15,1.5),GLASS,1.4);rug(back,1.6,1.6,1.8,1.8);it=[item('spk',4.3+1.0,r=>{box(r,4.1,.8,0,.35,.35,.7,{hatch:2.4});const c=P(4.45,.98,.45);r.el(c[0],c[1],4,5,INK,1);}),plant(.5,4.4),plant(4.5,4.4)];
+  }else if(p.type==='music'){winX(back,a,1,.6,1,.8);winX(back,a,3,.6,1,.8);pic(2.2,1.1,c=>{back.el(c[0]-3,c[1]+3,3,2.4,INK,.8);back.ln([c[0],c[1]+3],[c[0],c[1]-6],1);});rug(back,2.6,2.6,1.4,1.4);
+    it=[item('piano',.6+1.0,r=>{box(r,.45,.3,0,1.5,.55,1.0,{hatch:2.6});box(r,.45,.85,.62,1.5,.22,.06,{hatch:0});for(let i=0;i<14;i++){const x=.5+i*.1;r.ln(P(x,1.07,.68),P(x,.86,.68),i%2?1.6:.5);}}),stool(1.2,1.4),
+      ...[[2.8,1.6],[3.6,1.9],[2.5,2.6],[3.4,2.9]].map(([x,y])=>item('ms'+x,x+y,r=>{r.ln(P(x,y,0),P(x,y,.75),1.4);r.pl(qY(x-.2,x+.2,y,.75,1.0),PAPER,1);})),
+      ...[[2.7,1.9],[3.5,2.2],[2.4,2.9],[3.3,3.2]].map(([x,y])=>stool(x,y)),item('drum',4.2+3.8,r=>{const c=P(4.2,3.8,.35);r.el(c[0],c[1],10,6,PAPER,1.2);r.ln(P(4.0,3.8,0),P(4.0,3.8,.35),1);r.ln(P(4.4,3.8,0),P(4.4,3.8,.35),1);}),plant(.5,4.4)];
+  }else if(p.type==='library'){it=[shelf(.45,.28,1.3),shelf(1.9,.28,1.3),shelf(3.35,.28,1.2),item('sh2',.3+2.8,r=>{box(r,.3,2.2,0,.25,1.4,1.2,{hatch:2.6});}),
+      table(1.4,2.0,1.2,.6,r=>{for(const x of[1.6,2.2]){const c=P(x,2.3,.55);r.pl([[c[0]-6,c[1]-2],[c[0],c[1]],[c[0]+6,c[1]-2],[c[0],c[1]-5]],PAPER,.8);}}),stool(1.6,1.8),stool(2.3,1.8),stool(1.6,2.85),stool(2.3,2.85),
+      table(3.0,3.0,.8,.6,r=>{const c=P(3.4,3.3,.55);r.ln(c,[c[0],c[1]-10],1);r.el(c[0],c[1]-12,5,3,PAPER,1);}),stool(3.2,2.8),stool(3.2,3.85),plant(4.4,4.4),sofa(.28,3.8,.9)];
+  }else if(p.type==='psy'){winX(back,a,1.5,.6,.7,.55);pic(2.6,.95,c=>{back.ln([c[0]-6,c[1]+4],[c[0]-1,c[1]-3],1);back.ln([c[0]-1,c[1]-3],[c[0]+6,c[1]+5],1);});rug(back,1.4,1.4,1.2,1.2);
+    it=[item('ac1',1.0+1.3,r=>{box(r,.8,1.1,0,.6,.6,.32,{hatch:2.8});box(r,.8,1.0,0,.6,.14,.75,{hatch:2.4});}),item('ac2',2.6+2.1,r=>{box(r,2.4,2.0,0,.6,.6,.32,{hatch:2.8});box(r,2.86,2.0,0,.14,.6,.75,{hatch:2.4});}),
+      table(1.75,1.75,.4,.4,r=>{cup(r,1.9,1.9,.55);}),shelf(2.2,.28,1.1),plant(.5,2.9),plant(3.3,.6),sofa(.28,2.3,1.0)];
+  }else if(p.type==='sawmill'){rug(back,0,0,0,0);
+    it=[item('saw',2+2.3,r=>{box(r,1.2,1.8,0,1.8,.8,.55,{hatch:2.6});const c=P(2.1,2.2,.55);r.el(c[0],c[1]-6,13,13,PAPER,1.2);for(let i=0;i<12;i++){const q=i/12*6.283;r.ln([c[0]+Math.cos(q)*13,c[1]-6+Math.sin(q)*13],[c[0]+Math.cos(q)*16,c[1]-6+Math.sin(q)*16],1);}box(r,.6,2.0,.55,3,.4,.12,{hatch:0});}),
+      item('logs',.8+4.2,r=>{for(let i=0;i<4;i++){const y=3.9+i*.25;r.pl(qY(.5,2.0,y+.22,0,.22),PAPER,1);const c=P(2.0,y+.11,.11);r.el(c[0],c[1],5,6,PAPER,1);}}),
+      item('planks',4+4,r=>{for(let j=0;j<6;j++)box(r,3.4,3.6,j*.08,1.6,.7,.08,{hatch:0,w:.8});}),item('bench',4.3+1.5,r=>{box(r,4.0,.6,0,1.4,.55,.55,{hatch:2.6});})];
   }else if(p.type==='studio'){winX(back,a,1,.6,1,.8);winX(back,a,3,.6,1,.8);pic(.6,1.1,c=>textY(back,'GG',.85,a,1.28,11));pic(2.2,1.1,c=>textY(back,'ИГРА!',2.45,a,1.28,9));rug(back,3,3.2,1.2,1.2);
     const desk=(x,y)=>[item('dk'+x+y,x+y+.55,r=>{box(r,x-.6,y+.3,.46,1.2,.42,.06,{hatch:0});r.ln(P(x-.55,y+.68,0),P(x-.55,y+.68,.46),2);r.ln(P(x+.55,y+.68,0),P(x+.55,y+.68,.46),2);monitor(r,x+.12,y+.6,.52);cup(r,x-.4,y+.55,.52);}),stool(x,y)];
     it=[...desk(1.3,1),...desk(2.9,1),...desk(1.3,2.7),shelf(3.5,.28,1.1),plant(.5,4.4),plant(4.5,4.4),counter(3.9,1.7,.7,.35,r=>{box(r,4,1.75,.58,.25,.22,.3,{hatch:2});cup(r,4.45,1.95,.58);})];
