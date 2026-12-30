@@ -188,7 +188,7 @@ function stateOf(p,T){
   r.seg=s;r.place=s.place;r.inb=inside(r.x,r.y,T);
   r.text=r.moving?'Идёт: '+s.place.name:s.text;
   /* реплики */
-  if(s.act!=='sleep'&&p.say){const u=T+p.n*37+(p.crew?19:0),q=Math.floor(u/41);if(u%41<6.5&&hash(p.id,q,'say')<.42)r.say=p.say[Math.floor(hash(p.id,q,'w')*p.say.length)];}
+  const es=s.event&&s.event.say;if(es){const u=T+p.n*29,q=Math.floor(u/19);if(u%19<6.5&&hash(p.id,q,'say')<.6)r.say=es[Math.floor(hash(p.id,q,'w')*es.length)];}else if(s.act!=='sleep'&&p.say){const u=T+p.n*37+(p.crew?19:0),q=Math.floor(u/41);if(u%41<6.5&&hash(p.id,q,'say')<.42)r.say=p.say[Math.floor(hash(p.id,q,'w')*p.say.length)];}
   return r;
 }
 function posIn(p,s,T,depth){

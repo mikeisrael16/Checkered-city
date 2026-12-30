@@ -124,10 +124,11 @@ function labels(T){const Z=cam.z;g.textAlign='center';g.textBaseline='middle';co
   const list=peopleNow.filter(o=>o.p.resident||Z>1.15||sel===o.p.id||o.s.say).map(o=>{const c=o.top&&(!o.s.inb||openA[o.s.inb.id]>.5)?o.top:P(o.s.x,o.s.y,o.s.inb?2.6:1.2);return{o,s:toS(c[0],c[1])};}).filter(q=>q.s[0]>-60&&q.s[0]<W+60&&q.s[1]>-20&&q.s[1]<H+40).sort((a,b)=>b.s[1]-a.s[1]);
   const sq=S.places.square,tr=sq&&T>=S.parse(C.treeAt);
   for(const{o,s}of list){const{p}=o,me=sel===p.id;let y=s[1]-8;
-    if(tr&&!me&&!o.s.inb&&o.s.x>sq.x-.5&&o.s.x<sq.x+sq.size+.5&&o.s.y>sq.y-.5&&o.s.y<sq.y+sq.size+.5)continue; // не закрываем ёлку подписями
-    if(p.resident||Z>1.5||me){const t=p.nick||p.name,fs=me?14:p.resident?12.5:11;g.font=fs+'px Neucha, cursive';const w=g.measureText(t).width+12,h=fs+6;for(let i=0;i<7;i++){const hit=used.find(u=>Math.abs(u[0]-s[0])<(u[2]+w)/2&&Math.abs(u[1]-y)<(u[3]+h)/2);if(!hit)break;y=hit[1]-(hit[3]+h)/2-1;}
+    const onSq=tr&&!me&&!o.s.inb&&o.s.x>sq.x-.5&&o.s.x<sq.x+sq.size+.5&&o.s.y>sq.y-.5&&o.s.y<sq.y+sq.size+.5; // у ёлки без ников, только реплики
+    if(onSq&&!o.s.say)continue;
+    if(!onSq&&(p.resident||Z>1.5||me)){const t=p.nick||p.name,fs=me?14:p.resident?12.5:11;g.font=fs+'px Neucha, cursive';const w=g.measureText(t).width+12,h=fs+6;for(let i=0;i<7;i++){const hit=used.find(u=>Math.abs(u[0]-s[0])<(u[2]+w)/2&&Math.abs(u[1]-y)<(u[3]+h)/2);if(!hit)break;y=hit[1]-(hit[3]+h)/2-1;}
       used.push([s[0],y,w,h]);rr(s[0]-w/2,y-h/2,w,h,5);g.fillStyle=me?INK:p.resident?PAPER:'rgba(252,251,246,.82)';g.fill();g.strokeStyle=INK;g.lineWidth=p.resident?1.2:.7;g.stroke();g.fillStyle=me?PAPER:INK;g.fillText(t,s[0],y+.5);y-=h/2+4;}
-    if(o.s.say&&Z>.6){g.font='13px Neucha, cursive';const t=o.s.say,w=g.measureText(t).width+18,h=23;let yy=y-h/2-5;for(let i=0;i<7;i++){const hit=used.find(u=>Math.abs(u[0]-s[0])<(u[2]+w)/2&&Math.abs(u[1]-yy)<(u[3]+h)/2);if(!hit)break;yy=hit[1]-(hit[3]+h)/2-2;}used.push([s[0],yy,w,h]);
+    if(o.s.say&&Z>.6){g.font='13px Neucha, cursive';const t=o.s.say,w=g.measureText(t).width+18,h=23;let yy=y-h/2-5,skip=0;for(let i=0;i<7;i++){const hit=used.find(u=>Math.abs(u[0]-s[0])<(u[2]+w)/2&&Math.abs(u[1]-yy)<(u[3]+h)/2);if(!hit)break;if(onSq){skip=1;break;}yy=hit[1]-(hit[3]+h)/2-2;}if(skip)continue;used.push([s[0],yy,w,h]);
       rr(s[0]-w/2,yy-h/2,w,h,10);g.fillStyle='#fff';g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke();g.beginPath();g.moveTo(s[0]-4,yy+h/2-.8);g.lineTo(s[0],yy+h/2+6);g.lineTo(s[0]+5,yy+h/2-.8);g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(s[0]-3.4,yy+h/2-2.4,7.6,2.4);g.fillStyle=INK;g.fillText(t,s[0],yy+.5);}}}
 
 /* ---------- интерфейс ---------- */
